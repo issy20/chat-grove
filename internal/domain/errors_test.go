@@ -20,6 +20,7 @@ func TestSentinelErrors_NotNilAndPrefixed(t *testing.T) {
 		{"ErrAmbiguous", ErrAmbiguous},
 		{"ErrRootForbidden", ErrRootForbidden},
 		{"ErrAlreadyAtRoot", ErrAlreadyAtRoot},
+		{"ErrInconsistentSnapshot", ErrInconsistentSnapshot},
 	}
 
 	for _, tc := range cases {

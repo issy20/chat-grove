@@ -13,8 +13,9 @@ var (
 	ErrInvalidRole   = errors.New("domain: invalid message role")
 	ErrNotFound      = errors.New("domain: node not found")
 	ErrAmbiguous     = errors.New("domain: title is ambiguous")
-	ErrRootForbidden = errors.New("domain: operation not allowed on root")
-	ErrAlreadyAtRoot = errors.New("domain: already at root")
+	ErrRootForbidden        = errors.New("domain: operation not allowed on root")
+	ErrAlreadyAtRoot        = errors.New("domain: already at root")
+	ErrInconsistentSnapshot = errors.New("domain: snapshot is inconsistent")
 )
 
 // NotFoundError は検索系操作（FindByID / GoToTitle 等）で対象が見つからなかった
