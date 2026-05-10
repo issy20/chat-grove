@@ -1,0 +1,267 @@
+# Tasks Document — config-management
+
+> **TDD 実施方針 (t_wada 流)**
+> 各タスクは Red → Green → Refactor で進行。Test cases 欄に列挙したシナリオを1件ずつ消化する。
+>
+> **共通の前提**:
+> - 実 OS キーチェーンは `OSKeychain` の smoke test 以外では使わない (in-memory `MemKeychain` で完結)
+> - `internal/persistence/fs.MemFS` を再利用してファイル I/O のテストも実 I/O ゼロ
+> - `go test ./internal/config/... ./internal/persistence/... ./internal/domain/...` で全テスト実行
+> - 各タスク完了時に `go test -cover` でカバレッジを確認
+
+---
+
+- [x] 1. config パッケージスケルトン + 型付きエラー + 依存追加
+  - File: `internal/config/doc.go`, `internal/config/errors.go`, `internal/config/errors_test.go`, `go.mod`, `go.sum`
+  - `go get github.com/zalando/go-keyring` で依存追加 (Task 4 で利用)
+  - `internal/config/doc.go` を作成 (パッケージ宣言 + 概要コメント)
+  - sentinel エラー (ErrKeyNotSet, ErrInvalidArgument, ErrCorrupted, ErrVerifierNotConfigured, ErrInvalidProvider) と ラップ型 (CorruptedError, KeyNotSetError, InvalidProviderError) を実装
+  - Purpose: 後続タスクが共通利用するエラー設計と依存追加
+  - _Leverage: 標準 errors + fmt; persistence/errors.go を参考_
+  - _Requirements: 全要件の前提, NFR/Usability_
+  - _Test cases:_
+    - 各 sentinel が non-nil で、メッセージが "config: " で始まる
+    - `errors.Is(CorruptedError{}, ErrCorrupted)` が true、Error() に Path と Reason が含まれる
+    - `errors.Is(KeyNotSetError{}, ErrKeyNotSet)` が true、Error() に Provider が含まれる
+    - `errors.Is(InvalidProviderError{}, ErrInvalidProvider)` が true、Error() に Name が含まれる
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: Goパッケージの基盤整備担当 | Task: zalando/go-keyring を依存追加し、config パッケージスケルトンと型付きエラー (sentinel × 5 + ラップ型 × 3) を実装。Test cases を Red → Green → Refactor で消化。errors のメッセージは "config: " プレフィックス統一 | Restrictions: 機能コードはまだ書かない。errors と doc 以外のファイルを作らない。go.sum を手で編集しない | _Leverage: persistence の errors.go パターン_ | _Requirements: 全要件の前提_ | Success: `go build ./...` と `go test ./internal/config/...` 成功、go.mod に zalando/go-keyring が記載される。完了後 log-implementation で記録、tasks.md `[x]` 更新_
+
+- [x] 2. validation.go + mask.go (pure ヘルパ)
+  - File: `internal/config/validation.go`, `internal/config/mask.go`, `internal/config/validation_test.go`, `internal/config/mask_test.go`
+  - `validateProviderName(name string) error` を実装 (英数 + ハイフン + アンダースコアのホワイトリスト、persistence の validateID と同じスタイル)
+  - `maskAPIKey(key string) string` を実装 (10文字未満は全マスク、それ以上は先頭6 + "..." + 末尾4)
+  - Purpose: 副作用なしの pure 関数を先に固めてテスト容易にする
+  - _Leverage: persistence/id.go の validateID パターン_
+  - _Requirements: 6.6, 6.7, 7.1, 7.2, 7.4, NFR/Security_
+  - _Test cases (validation):_
+    - 正常: "claude", "openai", "groq", "ABC_123", "a-b-c"
+    - 異常: 空, "..", ".", "foo/bar", "foo\\bar", "foo bar", "テスト", "name:colon", "🎉", "\x00null"
+    - すべて `errors.Is(err, ErrInvalidProvider)` で判定可能
+  - _Test cases (mask):_
+    - "sk-ant-api01-abcdefghijklmnopqrstuvwxyz" → "sk-ant-...wxyz"
+    - "short" (5文字) → "*****"
+    - "" → ""
+    - "1234567890" (ちょうど10文字) → "123456-...7890"形式の確認 (10文字以上で部分マスク)
+    - "123456789" (9文字) → "*********" (全マスク)
+    - 50文字の長いキー → 先頭6 + "..." + 末尾4 で 13文字
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: pure 関数を実装する Go 開発者 | Task: validateProviderName と maskAPIKey を Test cases に従って TDD で実装。pure 関数として副作用なし | Restrictions: ファイル I/O や log を行わない。マスクの境界 (10文字) を Test cases で明確に検証 | _Leverage: persistence/id.go の validateID_ | _Requirements: 6.6, 6.7, 7.1, 7.2, 7.4_ | Success: 全テスト PASS、カバレッジ 100%。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 3. keychain サブパッケージ + Keychain interface + MemKeychain
+  - File: `internal/config/keychain/doc.go`, `internal/config/keychain/keychain.go`, `internal/config/keychain/mem_keychain.go`, `internal/config/keychain/mem_keychain_test.go`
+  - `Keychain` インターフェース (Get/Set/Delete) と sentinel エラー (ErrNotInKeychain, ErrUnavailable) を定義
+  - `MemKeychain` を sync.RWMutex 付き map で実装、`NewMem() Keychain` で公開
+  - Purpose: Manager のテストで使う in-memory キーチェーンを先に確立
+  - _Leverage: persistence/fs/mem_fs.go のスレッドセーフパターン_
+  - _Requirements: 9.1, 9.5, NFR/Testability_
+  - _Test cases:_
+    - NewMem() 返値が Keychain インターフェースを満たす (コンパイル時保証)
+    - Set("p1", "k1") 後 Get("p1") で "k1" が返る
+    - Get("missing") → `errors.Is(err, ErrNotInKeychain)`
+    - Set 同じ provider 名で 2回 → 上書きされる
+    - Delete 既存キー → 後の Get が ErrNotInKeychain
+    - Delete 存在しないキー → エラーなし (冪等)
+    - 並行 Get/Set が race detector でクリーン
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: 抽象インターフェースとテスト用実装を作る Go 開発者 | Task: Keychain インターフェースと MemKeychain を Test cases に従って TDD で実装。スレッドセーフ、Delete は冪等 | Restrictions: zalando/go-keyring はこのタスクで使わない (Task 4)。MemKeychain は package-public で他パッケージから使える | _Leverage: persistence/fs/mem_fs.go のスレッドセーフパターン_ | _Requirements: 9.1, 9.5_ | Success: 全テスト PASS、`-race` クリーン、カバレッジ 100%。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 4. OSKeychain (zalando/go-keyring ラッパ)
+  - File: `internal/config/keychain/os_keychain.go`, `internal/config/keychain/os_keychain_test.go`
+  - `osKeychain` (非公開) を実装し、`NewOS() Keychain` で公開
+  - 各メソッドは `keyring.Get/Set/Delete("veer", provider)` に委譲
+  - `keyring.ErrNotFound` を `ErrNotInKeychain` に変換
+  - 一般エラーは `ErrUnavailable` でラップ
+  - smoke test は `t.Skip` 可能 (CI 環境で keychain が無効化されている場合)
+  - Purpose: 本番で使う OS キーチェーン実装
+  - _Leverage: zalando/go-keyring v0.x_
+  - _Requirements: 9.4, NFR/Compatibility_
+  - _Test cases:_
+    - NewOS() が Keychain インターフェースを満たす
+    - smoke: Set + Get + Delete (実 keychain で round-trip; 環境で skip 可)
+    - keyring.ErrNotFound を ErrNotInKeychain に変換 (mock 困難なため smoke test 内で検証)
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: 外部ライブラリの薄いラッパを書く Go 開発者 | Task: zalando/go-keyring を OSKeychain で包み、Test cases を消化。smoke test は実環境依存のため `t.Skip` で skip 可能に | Restrictions: 各メソッドは keyring.* に委譲するだけのシンプルな実装。エラーラップで Get の NotFound だけ ErrNotInKeychain に変換、その他は ErrUnavailable で wrap | _Leverage: zalando/go-keyring_ | _Requirements: 9.4_ | Success: smoke test 成功 (or skip)、ビルド成功、Keychain インターフェース実装。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 5. DTO + defaultConfig (Config 構造体群)
+  - File: `internal/config/dto.go`, `internal/config/dto_test.go`
+  - `Config`, `ProviderConfig`, `SessionConfig`, `UpdateConfig`, `SummaryConfig` 構造体に JSON タグ付きで定義 (`omitempty` 適切配置)
+  - `defaultConfig() Config` で Version=1, Session=100/30, Update=true/24h, Summary=true を返す
+  - JSON round-trip テスト (marshal → unmarshal → 元と一致)
+  - Purpose: 設定の永続表現と Go の型を結ぶ
+  - _Leverage: encoding/json, persistence/dto.go パターン_
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+  - _Test cases:_
+    - defaultConfig() の値が仕様通り (Version=1, MaxSessions=100, AutoDeleteAfterDays=30, Notify=true, Interval="24h", Auto=true)
+    - 空 Config を JSON 化 → `{"version":0}` 等の最小形 (omitempty で空文字/空マップ/0 が省略される)
+    - 完全な Config を JSON 化 → 全フィールドがシリアライズされる
+    - JSON round-trip で完全一致 (デフォルト値でも、設定値でも)
+    - ProviderConfig の omitempty: Endpoint/Model/APIKey が空なら省略
+    - APIKeys nil なら "apiKeys" フィールドが JSON に出ない
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: 設定 DTO を設計する Go 開発者 | Task: design.md の Component 1 仕様通りに Config 構造体群と defaultConfig を Test cases に従って TDD で実装 | Restrictions: omitempty は空文字/空マップ/数値0 に適用、Notify と Auto は bool で omitempty 適用 (false 値も明示保存したい場合は omitempty 外す判断あり; ここでは小さい設定ファイルを優先して omitempty 適用) | _Leverage: persistence/dto.go の version フィールドパターン_ | _Requirements: 2.1, 2.2, 2.3, 2.4_ | Success: 全テスト PASS、round-trip 等価性確認。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 6. Functional Options + base dir resolution
+  - File: `internal/config/options.go`, `internal/config/options_test.go`
+  - `Option`, `config` (内部設定), `WithBaseDir`, `WithFS`, `WithKeychain`, `WithVerifier` を実装
+  - `defaultManagerConfig()` で OS FS + OS Keychain + nil Verifier を返す
+  - `resolveDefaultBaseDir(env, goos)` を実装 (persistence と同じ優先順位)
+  - Purpose: Manager の依存注入機構を確立
+  - _Leverage: persistence/options.go と同パターン_
+  - _Requirements: 9.1-9.4, NFR/Compatibility_
+  - _Test cases:_
+    - defaultManagerConfig() で fs/keychain がデフォルト実装、verifier=nil
+    - resolveDefaultBaseDir で VEER_HOME 最優先
+    - VEER_HOME 未設定なら XDG_CONFIG_HOME/veer
+    - XDG 未設定なら HOME/.config/veer (Unix)
+    - Windows で APPDATA/veer
+    - すべて未設定 → エラー (errNoBaseDir 系)
+    - WithFS / WithKeychain / WithVerifier が config を上書き
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: Functional Options 設計者 | Task: design.md Component 7 通りに Option / 内部 config / WithXxx / defaultManagerConfig / resolveDefaultBaseDir を実装。env 関数を引数で受けてテスト可能に | Restrictions: Manager 本体はまだ作らない (Task 7 で `New()` 実装時に組み合わせる)。fs パッケージは persistence/fs を import | _Leverage: persistence/options.go_ | _Requirements: 9.1-9.4_ | Success: 全テスト PASS。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 7. Store (load / save with atomic write)
+  - File: `internal/config/store.go`, `internal/config/store_test.go`
+  - `loadConfig(fs, baseDir) (Config, error)` を実装: config.json を読み込み、デフォルトとマージ。ファイル不在ならデフォルトのみ返す。JSON 破損なら `&CorruptedError{Path, Reason}`
+  - `saveConfig(fs, baseDir, cfg, clock) error` を実装: json.MarshalIndent + writeAtomic (tmp + Rename) で書き込み、パーミッション 0600
+  - 内部ヘルパ `writeAtomic` (persistence と同じパターン、独立実装)
+  - 内部ヘルパ `configJSONPath(baseDir)` でパス組み立て
+  - Purpose: ディスクとの I/O を1ファイルに集約
+  - _Leverage: persistence/file_repository.go の writeAtomic / readCreatedAt パターン, fs.FS_
+  - _Requirements: 1.1-1.6, 2.3_
+  - _Test cases:_
+    - loadConfig: ファイル不在 → defaultConfig が返る、エラーなし
+    - loadConfig: 完全な JSON → そのままパース
+    - loadConfig: 部分 JSON (Provider のみ) → デフォルトがマージされる (Session/Update/Summary はデフォルト値、APIKeys は nil)
+    - loadConfig: 破損 JSON → `errors.Is(err, ErrCorrupted)`
+    - saveConfig: ファイル新規作成 → 中身が読み戻せて元と一致
+    - saveConfig: tmp が残らない (rename 成功時)
+    - saveConfig: rename 失敗 (failingRenameFS) → tmp 削除 + ErrIO ラップ (内部 errIO sentinel か persistence の ErrIO 借用)
+    - saveConfig: 既存ファイル上書き
+    - configJSONPath が `<baseDir>/config.json` を返す
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: 信頼性重視のディスク I/O を設計する Go 開発者 | Task: loadConfig + saveConfig + writeAtomic を TDD で実装。デフォルトマージは json.Unmarshal が空フィールドを zero value にすることを利用し、ロード後にデフォルト値で「埋める」 | Restrictions: persistence の writeAtomic は再利用せず、本パッケージで独立実装 (small util の重複は許容)。saveConfig 内で 0600 権限を明示。エラー sentinel は config.errors.go から流用 or 新設 | _Leverage: persistence/file_repository.go のパターン_ | _Requirements: 1.1-1.6, 2.3_ | Success: 全テスト PASS、デフォルトマージとアトミック書き込みが動作。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 8. Manager skeleton + New() + Snapshot + GetProvider
+  - File: `internal/config/manager.go`, `internal/config/verifier.go`, `internal/config/manager_test.go`
+  - `Manager` 構造体と `New(opts ...Option) (*Manager, error)` を実装: defaultManagerConfig → opts 適用 → baseDir 解決 → MkdirAll(0700) → loadConfig → Manager 返却
+  - `Snapshot() Config` を実装: ディープコピーを返す (Maps をコピー)
+  - `GetProvider() string` を実装
+  - `Verifier` インターフェース定義 (`Verify(ctx, provider, key) error`)
+  - Purpose: Manager のライフサイクルと読み取り API
+  - _Leverage: Task 5/6/7_
+  - _Requirements: 1.2, 1.6, 6.5, 8.1, 9.1-9.4_
+  - _Test cases:_
+    - New() with WithFS/WithKeychain/WithBaseDir → Manager 返却、baseDir/config.json 系のディレクトリが作成される
+    - New() で破損 config.json → ErrCorrupted を返す
+    - New() で baseDir 解決失敗 → エラー
+    - Snapshot 直後に Snapshot を mutate しても Manager 内部 cfg に影響しない (Maps の独立性)
+    - GetProvider が config.Provider を返す (空のことも許容)
+    - Verifier interface が `Verify(ctx, provider, key) error` のみを持つ (compile-time check)
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: 集約ルート設計者 | Task: Manager スケルトン + New + Snapshot + GetProvider + Verifier interface を TDD で実装。Snapshot のディープコピーは map を for-range でコピー (Go 1.21+ なら maps.Clone も可) | Restrictions: 設定変更系メソッドはまだ実装しない (次タスク)。Verifier は interface のみ、ダミー実装はテスト内に閉じる | _Leverage: Task 5/6/7_ | _Requirements: 1.2, 1.6, 6.5, 8.1_ | Success: 全テスト PASS、Snapshot のディープコピー保証。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 9. 一般設定変更 (SetProvider / SetProviderConfig / UnsetProviderConfig / SetSummaryAuto)
+  - File: `internal/config/manager.go` (追記), `internal/config/manager_test.go` (追記)
+  - 各メソッドを「事前バリデーション → メモリ更新 → 保存 → 失敗時ロールバック」で実装
+  - SetProvider/SetProviderConfig は validateProviderName で名前検証
+  - SetProviderConfig は ProviderConfig.Type が "openai-compat" 以外なら ErrInvalidArgument
+  - Purpose: 設定値の安全な更新
+  - _Leverage: Task 2 (validation), Task 7 (saveConfig)_
+  - _Requirements: 6.1-6.4, 6.6, 6.7, NFR/Reliability (アトミック性)_
+  - _Test cases:_
+    - SetProvider("claude") → Snapshot で Provider が "claude" に
+    - SetProvider("") → ErrInvalidArgument、Provider 不変
+    - SetProvider("../../etc") → InvalidProviderError、不変
+    - SetProvider 後にディスクに保存される (memfs で確認)
+    - 保存失敗時 (failing FS) → メモリも元の値に戻る (ロールバック)
+    - `SetProviderConfig("groq", ProviderConfig{Type:"openai-compat", Endpoint:"...", Model:"..."})` → Snapshot に反映
+    - SetProviderConfig with Type="invalid" → ErrInvalidArgument、状態不変
+    - UnsetProviderConfig("groq") → Snapshot.Providers から消える
+    - UnsetProviderConfig("missing") → エラーなし (冪等) かつ保存される
+    - SetSummaryAuto(false) → Summary.Auto が false に、保存される
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: アトミックな状態変更を実装する Go 開発者 | Task: 4つのメソッドを TDD で実装。各メソッドは「validate → mutate cfg → save → rollback on save failure」の3段 | Restrictions: ロールバックは元の値を変数に保存しておき、save 失敗時に復元。冪等性 (UnsetProviderConfig の missing) はテストで明示確認 | _Leverage: Task 2, 7_ | _Requirements: 6.1-6.4, 6.6, 6.7_ | Success: 全テスト PASS、ロールバック動作確認。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 10. キー管理 (SetAPIKey / GetAPIKey / UnsetAPIKey + フォールバック)
+  - File: `internal/config/manager.go` (追記), `internal/config/manager_test.go` (追記)
+  - `SaveOutcome` 構造体を定義
+  - SetAPIKey: keychain.Set 試行 → 失敗時 cfg.APIKeys にフォールバック保存 + saveConfig + SaveOutcome 返却
+  - GetAPIKey: keychain.Get → ErrNotInKeychain なら cfg.APIKeys 確認 → 両方なければ KeyNotSetError
+  - UnsetAPIKey: keychain.Delete + cfg.APIKeys から削除 + saveConfig (両方から消す)
+  - Purpose: API キーの透過的な保存・取得・削除
+  - _Leverage: Task 3 (keychain), Task 7 (saveConfig)_
+  - _Requirements: 3.1-3.6, 4.1-4.6, 5.1-5.6_
+  - _Test cases (SetAPIKey):_
+    - 正常: keychain 成功 → SaveOutcome.UsedKeychain=true, FallbackUsed=false
+    - keychain 失敗 (failingKeychain) → fallback で cfg.APIKeys に保存、SaveOutcome.FallbackUsed=true, Reason 非空
+    - 空 provider → ErrInvalidArgument
+    - 空 key → ErrInvalidArgument
+    - 同じ provider で 2回 Set → 上書きされる
+  - _Test cases (GetAPIKey):_
+    - keychain にキーあり → そのまま返る
+    - keychain になく config.json にあり → config.json の値が返る
+    - 両方になし → `errors.Is(err, ErrKeyNotSet)`
+    - 空 provider → ErrInvalidArgument
+  - _Test cases (UnsetAPIKey):_
+    - 両方に存在 → 両方から消える
+    - keychain のみ → keychain から消える、エラーなし
+    - config.json のみ → config.json から消える、エラーなし
+    - どちらにもなし → エラーなし (冪等)
+    - 空 provider → ErrInvalidArgument
+    - keychain.Delete が NotFound 以外のエラー → エラー伝播
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: 多重ストレージのフォールバックを実装する Go 開発者 | Task: SaveOutcome 型と 3 メソッドを TDD で実装。Set のフォールバック理由は err.Error() を Reason に格納 | Restrictions: failingKeychain スタブ (keychain.Keychain interface を満たす) を test 内で定義。UnsetAPIKey は keychain.Delete の NotFound エラーを冪等扱い (delete はそもそも冪等仕様だが一応確認) | _Leverage: Task 3, 7_ | _Requirements: 3.1-3.6, 4.1-4.6, 5.1-5.6_ | Success: 全テスト PASS、フォールバック動作と冪等性が確認される。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 11. Display (マスク付き表示)
+  - File: `internal/config/manager.go` (追記), `internal/config/manager_test.go` (追記)
+  - `DisplayInfo`, `APIKeyStatus` 構造体を定義
+  - `Display() DisplayInfo` を実装:
+    - Provider, Providers (APIKey フィールドを除外), Summary をコピー
+    - 各既知 provider の APIKeyStatus を構築:
+      - GetAPIKey で取得試行
+      - 成功 → Set=true, Masked=maskAPIKey(key), StorageType を判定 (keychain か config か)
+      - KeyNotSetError → Set=false, Masked="", StorageType=""
+  - StorageType 判定: 一度 keychain.Get を呼んで成功すれば "keychain"、ErrNotInKeychain で cfg.APIKeys にあれば "config"
+  - Purpose: `veer config get` 表示の元データ
+  - _Leverage: Task 2 (mask), Task 10 (GetAPIKey)_
+  - _Requirements: 7.1-7.4_
+  - _Test cases:_
+    - キーチェーンに claude キーあり → DisplayInfo の APIKeyStatus["claude"] が Set=true, Masked="sk-ant-...xxxx", StorageType="keychain"
+    - config.json にのみ openai キーあり (フォールバック) → APIKeyStatus["openai"] が Set=true, StorageType="config"
+    - 未設定 provider → APIKeyStatus エントリが Set=false (or 含まれない)
+    - DisplayInfo.Providers の APIKey フィールドが空 (元の cfg からコピーで除外)
+    - DisplayInfo を mutate しても Manager 内部に影響しない
+    - 既知 provider の判定方法: cfg.Providers のキー + (将来) ハードコード ("claude", "openai", "gemini") を確認 (本タスクでは cfg.Providers + よく使う4プロバイダーをハードコード)
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: 表示用データ整形を実装する Go 開発者 | Task: DisplayInfo / APIKeyStatus 型と Display メソッドを TDD で実装。known providers は ["claude", "openai", "gemini"] をハードコード + cfg.Providers のキーを統合 | Restrictions: Display は副作用なし (saveConfig 呼ばない)。マスクは pure 関数 (Task 2) を使用 | _Leverage: Task 2, 10_ | _Requirements: 7.1-7.4_ | Success: 全テスト PASS、StorageType 判定が正確。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 12. Verifier interface + Verify メソッド (nil ハンドリング込み)
+  - File: `internal/config/verifier.go` (拡充), `internal/config/manager.go` (追記), `internal/config/verifier_test.go`, `internal/config/manager_test.go` (追記)
+  - `Verifier` インターフェースの doc コメント拡充 (実装は provider-abstraction)
+  - 関数アダプタ `VerifierFunc(func(...) error) Verifier` を提供 (テストでモック化容易)
+  - `Manager.Verify(ctx, provider) error` を実装:
+    - Verifier nil → ErrVerifierNotConfigured
+    - GetAPIKey でキー取得 (KeyNotSetError ならそのまま伝播)
+    - Verifier.Verify(ctx, provider, key) を呼んで結果を伝播
+  - Purpose: API キー検証の境界を確立
+  - _Leverage: Task 10 (GetAPIKey), Task 8 (Verifier interface 定義)_
+  - _Requirements: 8.1-8.5_
+  - _Test cases:_
+    - Verifier 未注入 → ErrVerifierNotConfigured
+    - VerifierFunc で成功を返すモック → Manager.Verify が nil
+    - VerifierFunc でエラーを返すモック → Manager.Verify が同エラーを返す
+    - キー未設定 → KeyNotSetError、Verifier は呼ばれない (モック呼び出しカウンタで確認)
+    - 空 provider → ErrInvalidArgument、GetAPIKey も呼ばれない
+    - context.Cancel 後の呼び出しでも Verifier に ctx が伝播する (モックで ctx.Err() 検証)
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: ドメイン境界の interface を実装する Go 開発者 | Task: Verifier の最終仕様 + VerifierFunc アダプタ + Manager.Verify を TDD で実装 | Restrictions: 実 HTTP 呼び出しは行わない (provider-abstraction の責務)。Verifier interface は変更しない (provider-abstraction が依存) | _Leverage: Task 8, 10_ | _Requirements: 8.1-8.5_ | Success: 全テスト PASS、nil/未設定/エラー伝播の各分岐がカバー。完了後 log-implementation 記録、tasks.md 更新_
+
+- [x] 13. 統合テスト + Example + doc.go 整備 + 最終カバレッジ確認
+  - File: `internal/config/integration_test.go`, `internal/config/example_test.go`, `internal/config/doc.go` (拡充)
+  - 統合シナリオを memfs + memkc で実行:
+    - New → SetProvider → SetAPIKey (keychain 経路) → GetAPIKey → 別 Manager で New → 設定が永続化されている
+    - SetAPIKey (keychain 失敗 = MemKeychain でなく failingKeychain) → fallback → 別 Manager で New → config.json から取得
+    - Display で全体表示の整合性
+    - SetProviderConfig + Display の round-trip
+  - `Example` (godoc 用) で典型フローを示す: New → SetProvider → SetAPIKey → GetAPIKey
+  - `doc.go` を「主要な型」「利用パターン」「エラー一覧」で拡充
+  - `go test -cover ./internal/config/...` で 95% 以上を確認
+  - Purpose: spec 全体の動作保証と利用者向けドキュメント
+  - _Leverage: 全タスク 1-12_
+  - _Requirements: 全要件_
+  - _Test cases:_
+    - 統合 round-trip シナリオ (Set → 別 Manager → Get) で完全一致
+    - Manager 再作成後も Provider/Providers/Summary が永続化されている
+    - SetAPIKey フォールバックシナリオで config.json に書かれ、別 Manager で GetAPIKey 成功
+    - Example が godoc にレンダリングされる (go doc で確認)
+    - カバレッジ目標達成 (95%以上)
+  - _Prompt: Implement the task for spec config-management, first run spec-workflow-guide to get the workflow guide then implement the task: Role: パッケージ全体の品質保証と利用者ドキュメントを担当する Go 開発者 | Task: 統合テスト・Example・doc.go を整備し、カバレッジ目標を達成する。Example は godoc 出力検証付き | Restrictions: 実 OS keychain は Task 4 の smoke test のみで使用 (本タスクは memfs + memkc 完結)。Example の出力は決定的に | _Leverage: タスク 1-12 の全実装_ | _Requirements: 全要件_ | Success: 統合テスト全 PASS、カバレッジ 95% 以上、Example が go doc で確認できる。完了後 log-implementation 記録、tasks.md `[x]` 最終更新_
