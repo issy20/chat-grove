@@ -14,6 +14,7 @@ import (
 	"github.com/issy20/veer/internal/persistence"
 	providerpkg "github.com/issy20/veer/internal/provider"
 	"github.com/issy20/veer/internal/provider/registry"
+	"github.com/issy20/veer/internal/tui"
 )
 
 // version はビルド時に ldflags で注入される (例: `-ldflags "-X main.version=1.2.3"`)。
@@ -59,11 +60,22 @@ func run() error {
 		return err
 	}
 
+	resolver := registry.Default(httpDoer, configAdapter{mgr: cfgMgr})
+	tuiRunner, err := tui.NewRunner(
+		tui.WithResolver(resolver),
+		tui.WithRepository(repo),
+		tui.WithConfigManager(cfgMgr),
+	)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "failed to initialize TUI: %v\n", err)
+		return err
+	}
+
 	cmd := cli.NewRootCmd(
 		cli.WithConfigManager(cfgMgr),
 		cli.WithRepository(repo),
+		cli.WithTUIRunner(tuiRunner),
 		cli.WithVersion(version),
-		// TUIRunner は tui spec 完成後に注入する
 	)
 	return cmd.Execute()
 }

@@ -16,6 +16,7 @@ var (
 	ErrRootForbidden        = errors.New("domain: operation not allowed on root")
 	ErrAlreadyAtRoot        = errors.New("domain: already at root")
 	ErrInconsistentSnapshot = errors.New("domain: snapshot is inconsistent")
+	ErrInvalidReparent      = errors.New("domain: invalid reparent operation")
 )
 
 // NotFoundError は検索系操作（FindByID / GoToTitle 等）で対象が見つからなかった

@@ -284,6 +284,70 @@ func (s *Session) Delete(id NodeID) error {
 	return nil
 }
 
+// Reparent は target ノードの親を newParent に変更する。
+//
+// 失敗ケース (Session を変更しない):
+//   - target または newParent が未発見: NotFoundError
+//   - target がルート: ErrRootForbidden
+//   - target == newParent: ErrInvalidReparent (自分自身は親にできない)
+//   - newParent が target の子孫: ErrInvalidReparent (サイクル発生)
+//
+// 成功時: 旧親の childrenIDs から target を除外し、newParent の childrenIDs
+// 末尾に target を追加。target.parentID を newParent に更新。
+func (s *Session) Reparent(target, newParent NodeID) error {
+	t, err := s.FindByID(target)
+	if err != nil {
+		return err
+	}
+	np, err := s.FindByID(newParent)
+	if err != nil {
+		return err
+	}
+	if t.IsRoot() {
+		return ErrRootForbidden
+	}
+	if target == newParent {
+		return ErrInvalidReparent
+	}
+	if t.ParentID() == newParent {
+		// 既に新親の子: no-op
+		return nil
+	}
+	// newParent が target の子孫だと循環
+	if s.isDescendant(target, newParent) {
+		return ErrInvalidReparent
+	}
+
+	oldParent := s.nodes[t.ParentID()]
+	oldParent.removeChild(target)
+	np.appendChild(target)
+	t.setParent(newParent)
+	return nil
+}
+
+// isDescendant は candidate が ancestor の子孫 (含・自身) かを判定する。
+func (s *Session) isDescendant(ancestor, candidate NodeID) bool {
+	if ancestor == candidate {
+		return true
+	}
+	queue := []NodeID{ancestor}
+	for len(queue) > 0 {
+		head := queue[0]
+		queue = queue[1:]
+		n, ok := s.nodes[head]
+		if !ok {
+			continue
+		}
+		for _, c := range n.ChildrenIDs() {
+			if c == candidate {
+				return true
+			}
+			queue = append(queue, c)
+		}
+	}
+	return false
+}
+
 // addNode は parentID を親として title の新しいノードを生成し、現在ノードを
 // 新ノードに更新する。Dive / Branch から共通利用される内部ヘルパー。
 //
