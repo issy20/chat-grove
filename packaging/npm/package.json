@@ -1,0 +1,19 @@
+{
+  "name": "veer",
+  "version": "0.0.0",
+  "description": "AI-powered knowledge tree CLI built with Go and Bubble Tea",
+  "license": "MIT",
+  "homepage": "https://github.com/issy20/veer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/issy20/veer.git"
+  },
+  "bin": {
+    "veer": "bin/veer"
+  },
+  "scripts": {
+    "postinstall": "node install.js"
+  },
+  "os": ["darwin", "linux", "win32"],
+  "cpu": ["x64", "arm64"]
+}

@@ -1,0 +1,60 @@
+name: release
+
+# v* タグ push でリリースを開始する。
+# 例: git tag v1.2.3 && git push origin v1.2.3
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # changelog 用に履歴を取得
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          check-latest: true
+
+      - name: Verify go modules
+        run: go mod download
+
+      - name: Run tests
+        run: make test
+
+      - name: Cross-compile binaries
+        run: make release VERSION=${{ github.ref_name }}
+
+      - name: Generate checksums
+        run: make checksums
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          set -euo pipefail
+          prev_tag=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          {
+            echo "## Changes"
+            if [ -n "$prev_tag" ]; then
+              git log "$prev_tag..HEAD" --pretty="- %s (%h)" --no-merges
+            else
+              git log --pretty="- %s (%h)" --no-merges
+            fi
+          } > CHANGELOG.md
+          echo "path=CHANGELOG.md" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: ${{ steps.changelog.outputs.path }}
+          files: |
+            dist/veer-*
+            dist/SHA256SUMS

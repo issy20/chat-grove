@@ -1,6 +1,8 @@
 # Binaries
 /veer
 /veer-*
+/bin/
+/dist/
 *.exe
 *.dll
 *.so

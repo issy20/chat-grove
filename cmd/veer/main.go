@@ -15,11 +15,19 @@ import (
 	providerpkg "github.com/issy20/veer/internal/provider"
 	"github.com/issy20/veer/internal/provider/registry"
 	"github.com/issy20/veer/internal/tui"
+	"github.com/issy20/veer/internal/update"
 )
 
-// version はビルド時に ldflags で注入される (例: `-ldflags "-X main.version=1.2.3"`)。
-// 開発ビルドでは空のままで、cli パッケージが "dev" を表示する。
-var version string
+// ldflags 注入用のビルドメタ。例:
+//
+//	go build -ldflags "-X main.version=1.2.3 -X main.commit=abc1234 -X main.buildDate=2026-05-13"
+//
+// 開発ビルドでは空のまま (`cli.BuildInfo` で "dev" / "unknown" にフォールバック)。
+var (
+	version   string
+	commit    string
+	buildDate string
+)
 
 // configAdapter は *configpkg.Manager を registry.ConfigSource にアダプトする。
 type configAdapter struct{ mgr *configpkg.Manager }
@@ -27,6 +35,14 @@ type configAdapter struct{ mgr *configpkg.Manager }
 func (a configAdapter) GetProvider() string                   { return a.mgr.GetProvider() }
 func (a configAdapter) GetAPIKey(name string) (string, error) { return a.mgr.GetAPIKey(name) }
 func (a configAdapter) Snapshot() configpkg.Config            { return a.mgr.Snapshot() }
+
+// coalesce は s が空文字なら fallback を返す。
+func coalesce(s, fallback string) string {
+	if s == "" {
+		return fallback
+	}
+	return s
+}
 
 func main() {
 	if err := run(); err != nil {
@@ -71,11 +87,25 @@ func run() error {
 		return err
 	}
 
+	buildInfo := cli.BuildInfo{
+		Version:   coalesce(version, "dev"),
+		Commit:    coalesce(commit, "unknown"),
+		BuildDate: coalesce(buildDate, "unknown"),
+	}
+
+	checker := update.NewChecker(
+		update.WithHTTPDoer(httpDoer),
+	)
+	// 起動時のバックグラウンドチェックを発火 (fire-and-forget)
+	checker.CheckInBackground(buildInfo.Version)
+
 	cmd := cli.NewRootCmd(
 		cli.WithConfigManager(cfgMgr),
 		cli.WithRepository(repo),
 		cli.WithTUIRunner(tuiRunner),
-		cli.WithVersion(version),
+		cli.WithBuildInfo(buildInfo),
+		cli.WithUpdateChecker(checker),
+		cli.WithVersion(buildInfo.Version),
 	)
 	return cmd.Execute()
 }

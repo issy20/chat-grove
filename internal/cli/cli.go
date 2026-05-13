@@ -9,20 +9,33 @@ import (
 
 	configpkg "github.com/issy20/veer/internal/config"
 	"github.com/issy20/veer/internal/persistence"
+	"github.com/issy20/veer/internal/update"
 )
+
+// BuildInfo はビルド時に ldflags で注入されるメタ情報。
+//
+// 通常は `cmd/veer/main.go` の package-level 変数 (version / commit / buildDate)
+// を本構造体に詰め直して [WithBuildInfo] で注入する。
+type BuildInfo struct {
+	Version   string // 例: "1.2.3" or "dev"
+	Commit    string // 例: "abc1234" or "unknown"
+	BuildDate string // 例: "2026-05-15" or "unknown"
+}
 
 // Option は [NewRootCmd] の挙動を変更する Functional Option。
 type Option func(*config)
 
 // config は [NewRootCmd] 内で各サブコマンドが共有する内部依存。
 type config struct {
-	cfgMgr    *configpkg.Manager
-	repo      persistence.Repository
-	tuiRunner TUIRunner
-	stdout    io.Writer
-	stderr    io.Writer
-	clock     func() time.Time
-	version   string
+	cfgMgr        *configpkg.Manager
+	repo          persistence.Repository
+	tuiRunner     TUIRunner
+	stdout        io.Writer
+	stderr        io.Writer
+	clock         func() time.Time
+	version       string
+	buildInfo     BuildInfo
+	updateChecker *update.Checker
 }
 
 // defaultConfig は本番デフォルト依存を返す。
@@ -60,6 +73,14 @@ func WithClock(f func() time.Time) Option { return func(c *config) { c.clock = f
 // WithVersion はバージョン文字列を注入する (ldflags 経由想定)。
 // 空文字なら version コマンドは "dev" を出力する。
 func WithVersion(v string) Option { return func(c *config) { c.version = v } }
+
+// WithBuildInfo は version/commit/buildDate を含むビルドメタを注入する。
+// 注入されたフィールドは `veer version --verbose` で表示される。
+func WithBuildInfo(b BuildInfo) Option { return func(c *config) { c.buildInfo = b } }
+
+// WithUpdateChecker は起動バナー / `veer update` で使う [update.Checker] を注入する。
+// 未注入時はバナーが出ず、`veer update` は起動エラーになる。
+func WithUpdateChecker(ch *update.Checker) Option { return func(c *config) { c.updateChecker = ch } }
 
 // NewRootCmd は Veer の root cobra コマンドを構築する。
 //
@@ -104,5 +125,8 @@ func NewRootCmd(opts ...Option) *cobra.Command {
 	root.AddCommand(newExportCmd(&c))
 	root.AddCommand(newNewCmd(&c))
 	root.AddCommand(newOpenCmd(&c))
+	root.AddCommand(newUpdateCmd(&c))
+
+	attachBanner(root, &c, nil)
 	return root
 }
