@@ -42,3 +42,6 @@ audit.log
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Personal study notes
+/STUDY_GUIDE.md
