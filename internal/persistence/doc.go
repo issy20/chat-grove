@@ -39,10 +39,10 @@
 //
 // # ベースディレクトリの解決優先順位
 //
-//  1. VEER_HOME 環境変数 (全 OS 共通、最優先)
-//  2. Windows: APPDATA/veer
-//  3. macOS / Linux: XDG_CONFIG_HOME/veer
-//  4. macOS / Linux: HOME/.config/veer
+//  1. CHATGROVE_HOME 環境変数 (全 OS 共通、最優先)
+//  2. Windows: APPDATA/chat-grove
+//  3. macOS / Linux: XDG_CONFIG_HOME/chat-grove
+//  4. macOS / Linux: HOME/.config/chat-grove
 //
 // # エラー処理
 //

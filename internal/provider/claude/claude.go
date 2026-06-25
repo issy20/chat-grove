@@ -8,7 +8,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/issy20/veer/internal/provider"
+	"github.com/issy20/chat-grove/internal/provider"
 )
 
 const (

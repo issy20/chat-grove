@@ -56,5 +56,5 @@ jobs:
         with:
           body_path: ${{ steps.changelog.outputs.path }}
           files: |
-            dist/veer-*
+            dist/chatgrove-*
             dist/SHA256SUMS

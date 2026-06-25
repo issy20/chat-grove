@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/issy20/veer/internal/domain"
+	"github.com/issy20/chat-grove/internal/domain"
 )
 
 // markdownOpts は formatSessionMarkdown の挙動オプション。

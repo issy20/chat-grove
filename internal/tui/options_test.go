@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/persistence"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
-	providerpkg "github.com/issy20/veer/internal/provider"
-	"github.com/issy20/veer/internal/provider/registry"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/persistence"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
+	providerpkg "github.com/issy20/chat-grove/internal/provider"
+	"github.com/issy20/chat-grove/internal/provider/registry"
 
 	"github.com/stretchr/testify/assert"
 )

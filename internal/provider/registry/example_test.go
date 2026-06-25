@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
-	"github.com/issy20/veer/internal/provider"
-	"github.com/issy20/veer/internal/provider/claude"
-	"github.com/issy20/veer/internal/provider/registry"
+	"github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/provider"
+	"github.com/issy20/chat-grove/internal/provider/claude"
+	"github.com/issy20/chat-grove/internal/provider/registry"
 )
 
 // Example_verify は registry.NewVerifier を config.Manager に注入し、
@@ -32,7 +32,7 @@ func Example_verify() {
 	resolver := exampleResolver{mem: mem, mk: mk, srv: srv}
 
 	mgr, err := config.New(
-		config.WithBaseDir("/veer"),
+		config.WithBaseDir("/chat-grove"),
 		config.WithFS(mem),
 		config.WithKeychain(mk),
 		config.WithVerifier(registry.NewVerifier(resolver)),

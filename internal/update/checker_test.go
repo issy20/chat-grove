@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -21,7 +21,7 @@ func TestDefaultConfig_Values(t *testing.T) {
 	assert.Equal(t, 5*time.Second, c.timeoutSync)
 	assert.Equal(t, 24*time.Hour, c.ttl)
 	assert.Contains(t, c.releaseURL, "github.com")
-	assert.Contains(t, c.releaseURL, "issy20/veer")
+	assert.Contains(t, c.releaseURL, "issy20/chat-grove")
 	assert.NotNil(t, c.clock)
 	assert.NotNil(t, c.env)
 }

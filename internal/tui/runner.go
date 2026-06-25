@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/issy20/veer/internal/cli"
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/provider"
+	"github.com/issy20/chat-grove/internal/cli"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/provider"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -22,7 +22,7 @@ var errMissingRepository = errors.New("tui: WithRepository is required")
 // errMissingConfigManager は WithConfigManager が指定されていないときに返す sentinel。
 var errMissingConfigManager = errors.New("tui: WithConfigManager is required")
 
-// Runner は Veer の TUI 起動エントリ。[cli.TUIRunner] を満たす。
+// Runner は chat-grove の TUI 起動エントリ。[cli.TUIRunner] を満たす。
 //
 // 構築は [NewRunner] のみ。Run はブロッキング呼び出しで、TUI が終了するまで
 // return しない。
@@ -85,12 +85,12 @@ func (r *Runner) Run(ctx context.Context, runOpts cli.RunOpts) error {
 func (r *Runner) setupModel(ctx context.Context, runOpts cli.RunOpts) (Model, error) {
 	provName := r.cfg.cfgMgr.GetProvider()
 	if provName == "" {
-		return Model{}, fmt.Errorf("provider が設定されていません。veer config set provider <name> を実行してください")
+		return Model{}, fmt.Errorf("provider が設定されていません。chatgrove config set provider <name> を実行してください")
 	}
 	p, err := r.cfg.resolver.Get(provName)
 	if err != nil {
 		if errors.Is(err, configpkg.ErrKeyNotSet) {
-			return Model{}, fmt.Errorf("apikey.%s が設定されていません。veer config set apikey.%s <key> を実行してください", provName, provName)
+			return Model{}, fmt.Errorf("apikey.%s が設定されていません。chatgrove config set apikey.%s <key> を実行してください", provName, provName)
 		}
 		var pe *provider.ProviderError
 		if errors.As(err, &pe) {

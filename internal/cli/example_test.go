@@ -4,14 +4,14 @@ import (
 	"bytes"
 	"fmt"
 
-	"github.com/issy20/veer/internal/cli"
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/cli"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // Example_configGet は memfs + memkc に既存設定を入れて
-// `veer config get` を実行するフローを Output コメント付きで示す。
+// `chatgrove config get` を実行するフローを Output コメント付きで示す。
 func Example_configGet() {
 	mem := persistencefs.NewMem()
 	mk := keychain.NewMem()

@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +20,7 @@ func newTestManager(t *testing.T) (*Manager, persistencefs.FS, keychain.Keychain
 	mem := persistencefs.NewMem()
 	mk := keychain.NewMem()
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(mk),
 	)
@@ -33,7 +33,7 @@ func newTestManager(t *testing.T) (*Manager, persistencefs.FS, keychain.Keychain
 func TestNew_CreatesBaseDir(t *testing.T) {
 	mem := persistencefs.NewMem()
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(keychain.NewMem()),
 	)
@@ -41,7 +41,7 @@ func TestNew_CreatesBaseDir(t *testing.T) {
 	require.NotNil(t, m)
 
 	// baseDir が MkdirAll されているはず
-	info, err := mem.Stat("/veer")
+	info, err := mem.Stat("/chat-grove")
 	require.NoError(t, err)
 	assert.True(t, info.IsDir())
 }
@@ -60,12 +60,12 @@ func TestNew_WhenConfigMissing_LoadsDefaults(t *testing.T) {
 
 func TestNew_LoadsExistingConfig(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json",
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json",
 		[]byte(`{"version":1,"provider":"claude"}`), 0o600))
 
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(keychain.NewMem()),
 	)
@@ -75,12 +75,12 @@ func TestNew_LoadsExistingConfig(t *testing.T) {
 
 func TestNew_CorruptedConfig_ReturnsErrCorrupted(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json",
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json",
 		[]byte("{not valid"), 0o600))
 
 	_, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(keychain.NewMem()),
 	)
@@ -90,7 +90,7 @@ func TestNew_CorruptedConfig_ReturnsErrCorrupted(t *testing.T) {
 
 func TestNew_BaseDirResolutionFailure_ReturnsError(t *testing.T) {
 	// 全ての関連 env を空にして resolveDefaultBaseDir を失敗させる。
-	t.Setenv("VEER_HOME", "")
+	t.Setenv("CHATGROVE_HOME", "")
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("HOME", "")
 	t.Setenv("APPDATA", "")
@@ -107,7 +107,7 @@ func TestNew_MkdirAllFailure_WrapsErrIO(t *testing.T) {
 	failing := &failingMkdirFS{FS: persistencefs.NewMem()}
 
 	_, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(failing),
 		WithKeychain(keychain.NewMem()),
 	)
@@ -119,15 +119,15 @@ func TestNew_MkdirAllFailure_WrapsErrIO(t *testing.T) {
 
 func TestSnapshot_DeepCopiesMaps(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json", []byte(`{
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json", []byte(`{
 	  "version": 1,
 	  "providers": {"groq": {"type": "openai-compat", "model": "llama-3.3"}},
 	  "apiKeys": {"openai": "sk-fallback"}
 	}`), 0o600))
 
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(keychain.NewMem()),
 	)

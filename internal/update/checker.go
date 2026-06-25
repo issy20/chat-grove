@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // defaultReleaseURL は GitHub Releases API の本番エンドポイント。
-const defaultReleaseURL = "https://api.github.com/repos/issy20/veer/releases/latest"
+const defaultReleaseURL = "https://api.github.com/repos/issy20/chat-grove/releases/latest"
 
 // Option は [NewChecker] の挙動を変更する Functional Option。
 type Option func(*config)
@@ -110,7 +110,7 @@ func NewChecker(opts ...Option) *Checker {
 }
 
 // cachePath は cacheDir + "update-check.json" を返す。
-// cacheDir が空ならデフォルト位置 (~/.config/veer) を解決して使う。
+// cacheDir が空ならデフォルト位置 (~/.config/chat-grove) を解決して使う。
 // 解決失敗時は空文字を返し、呼び出し側は noop で抜ける設計。
 func (c *Checker) cachePath() string {
 	dir := c.cfg.cacheDir
@@ -119,7 +119,7 @@ func (c *Checker) cachePath() string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(home, ".config", "veer")
+		dir = filepath.Join(home, ".config", "chat-grove")
 	}
 	return filepath.Join(dir, cacheFileName)
 }
@@ -127,7 +127,7 @@ func (c *Checker) cachePath() string {
 // CheckInBackground は起動時に呼ぶ非ブロッキングなアップデートチェック。
 //
 // 即 return ケース:
-//   - env("VEER_NO_UPDATE_CHECK") == "1"
+//   - env("CHATGROVE_NO_UPDATE_CHECK") == "1"
 //   - isDev(current) (= 開発ビルド)
 //   - キャッシュが TTL 内
 //   - cacheDir 解決失敗
@@ -136,7 +136,7 @@ func (c *Checker) cachePath() string {
 // 書き込む。エラーはすべて呑み込み、panic は recover する。本番では戻りを
 // 待たない (fire-and-forget)。
 func (c *Checker) CheckInBackground(current string) {
-	if c.cfg.env("VEER_NO_UPDATE_CHECK") == "1" {
+	if c.cfg.env("CHATGROVE_NO_UPDATE_CHECK") == "1" {
 		return
 	}
 	if IsDev(current) {
@@ -180,12 +180,12 @@ func (c *Checker) waitBackground() { c.bgWG.Wait() }
 // あれば」バナー文字列を返す。表示する必要がない場合は "" を返す。
 //
 // "" を返す条件:
-//   - env("VEER_NO_UPDATE_CHECK") == "1"
+//   - env("CHATGROVE_NO_UPDATE_CHECK") == "1"
 //   - isDev(current)
 //   - キャッシュ読み込み失敗 (不存在 / 破損)
 //   - compareSemver(current, cached.Latest) >= 0 (current の方が新しい or 同じ)
 func (c *Checker) BannerMessage(current string) string {
-	if c.cfg.env("VEER_NO_UPDATE_CHECK") == "1" {
+	if c.cfg.env("CHATGROVE_NO_UPDATE_CHECK") == "1" {
 		return ""
 	}
 	if IsDev(current) {
@@ -202,10 +202,10 @@ func (c *Checker) BannerMessage(current string) string {
 	if CompareSemver(current, cached.Latest) >= 0 {
 		return ""
 	}
-	return "⚠ Veer " + cached.Latest + " が利用可能です (veer update で詳細)"
+	return "⚠ chat-grove " + cached.Latest + " が利用可能です (chatgrove update で詳細)"
 }
 
-// CheckSync は `veer update` から呼ばれる同期チェック。
+// CheckSync は `chatgrove update` から呼ばれる同期チェック。
 //
 //   - ctx に timeoutSync (デフォルト 5s) を上乗せして fetchLatest を呼ぶ
 //   - 成功時はキャッシュも更新

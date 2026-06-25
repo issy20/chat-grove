@@ -38,6 +38,6 @@ func TestView_HelpMode_RendersHelpOverlay(t *testing.T) {
 	m.height = 40
 	m.mode = modeHelp
 	out := m.View()
-	assert.Contains(t, out, "Veer — ヘルプ")
+	assert.Contains(t, out, "chat-grove — ヘルプ")
 	assert.Contains(t, out, "/dive")
 }

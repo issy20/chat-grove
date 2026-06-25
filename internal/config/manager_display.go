@@ -3,10 +3,10 @@ package config
 import (
 	"errors"
 
-	"github.com/issy20/veer/internal/config/keychain"
+	"github.com/issy20/chat-grove/internal/config/keychain"
 )
 
-// DisplayInfo は `veer config get` 等の表示用に整形された設定スナップショット。
+// DisplayInfo は `chatgrove config get` 等の表示用に整形された設定スナップショット。
 //
 // [Manager.Snapshot] と異なり、APIKey フィールドは [Providers] からは除外され、
 // API キーは [APIKeyStatus] にマスク済み形式 (例: "sk-ant-...wxyz") として

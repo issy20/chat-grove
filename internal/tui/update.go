@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/provider"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/provider"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

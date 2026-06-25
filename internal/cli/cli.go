@@ -7,14 +7,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/persistence"
-	"github.com/issy20/veer/internal/update"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/persistence"
+	"github.com/issy20/chat-grove/internal/update"
 )
 
 // BuildInfo はビルド時に ldflags で注入されるメタ情報。
 //
-// 通常は `cmd/veer/main.go` の package-level 変数 (version / commit / buildDate)
+// 通常は `cmd/chatgrove/main.go` の package-level 変数 (version / commit / buildDate)
 // を本構造体に詰め直して [WithBuildInfo] で注入する。
 type BuildInfo struct {
 	Version   string // 例: "1.2.3" or "dev"
@@ -75,14 +75,14 @@ func WithClock(f func() time.Time) Option { return func(c *config) { c.clock = f
 func WithVersion(v string) Option { return func(c *config) { c.version = v } }
 
 // WithBuildInfo は version/commit/buildDate を含むビルドメタを注入する。
-// 注入されたフィールドは `veer version --verbose` で表示される。
+// 注入されたフィールドは `chatgrove version --verbose` で表示される。
 func WithBuildInfo(b BuildInfo) Option { return func(c *config) { c.buildInfo = b } }
 
-// WithUpdateChecker は起動バナー / `veer update` で使う [update.Checker] を注入する。
-// 未注入時はバナーが出ず、`veer update` は起動エラーになる。
+// WithUpdateChecker は起動バナー / `chatgrove update` で使う [update.Checker] を注入する。
+// 未注入時はバナーが出ず、`chatgrove update` は起動エラーになる。
 func WithUpdateChecker(ch *update.Checker) Option { return func(c *config) { c.updateChecker = ch } }
 
-// NewRootCmd は Veer の root cobra コマンドを構築する。
+// NewRootCmd は chat-grove の root cobra コマンドを構築する。
 //
 // 戻り値の `*cobra.Command` は SilenceErrors / SilenceUsage が両方 true で、
 // エラー表示は各サブコマンドの中で `printErr` を使って明示的に行う。
@@ -93,9 +93,9 @@ func NewRootCmd(opts ...Option) *cobra.Command {
 	}
 
 	root := &cobra.Command{
-		Use:           "veer",
-		Short:         "veer — AI 知識ツリー CLI",
-		Long:          "veer は AI との対話を知識ツリーとして構築する CLI ツールです。",
+		Use:           "chatgrove",
+		Short:         "chat-grove — AI 知識ツリー CLI",
+		Long:          "chat-grove は AI との対話を知識ツリーとして構築する CLI ツールです。",
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		// 引数が来た場合は cobra のサブコマンドルックアップに任せ、不一致なら
@@ -109,7 +109,7 @@ func NewRootCmd(opts ...Option) *cobra.Command {
 	root.SetErr(c.stderr)
 
 	// --version グローバルフラグ: version サブコマンドと同等出力
-	root.Flags().BoolP("version", "V", false, "veer のバージョンを表示する")
+	root.Flags().BoolP("version", "V", false, "chat-grove のバージョンを表示する")
 	origRunE := root.RunE
 	root.RunE = func(cmd *cobra.Command, args []string) error {
 		if v, _ := cmd.Flags().GetBool("version"); v {

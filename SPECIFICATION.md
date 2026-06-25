@@ -1,4 +1,4 @@
-# Veer CLI — 仕様書
+# chat-grove CLI — 仕様書
 
 ## 概要
 AIとの会話を通じて、一つのテーマを体系的に調査・学習するためのCLIツール。
@@ -62,9 +62,9 @@ type GeminiProvider struct { ... }
 ## APIキー管理
 
 ### 基本方針
-- ユーザーが `veer config set` コマンドで設定
+- ユーザーが `chatgrove config set` コマンドで設定
 - **OSキーチェーンを優先**して保存
-- キーチェーンが利用できない環境では `~/.config/veer/config.json` にフォールバック
+- キーチェーンが利用できない環境では `~/.config/chat-grove/config.json` にフォールバック
 - サーバーには一切送信しない（BYOK）
 - リクエスト時にGoのHTTPクライアントから各プロバイダーへ直接送信
 - CORS制限なし（CLIはブラウザを介さないため）
@@ -80,11 +80,11 @@ type GeminiProvider struct { ... }
 ### フォールバック設計
 
 ```
-veer config set apikey.claude sk-ant-xxx
+chatgrove config set apikey.claude sk-ant-xxx
 
   1. OSキーチェーンへの保存を試みる
   2. 失敗した場合（ヘッドレス環境・SSHなど）
-     → ~/.config/veer/config.json にフォールバック（パーミッション: 600）
+     → ~/.config/chat-grove/config.json にフォールバック（パーミッション: 600）
      → ユーザーに警告を表示
 ```
 
@@ -93,27 +93,27 @@ veer config set apikey.claude sk-ant-xxx
 
 # ヘッドレス環境の場合
 ⚠ キーチェーンが利用できません
-  ~/.config/veer/config.json に保存します（パーミッション: 600）
+  ~/.config/chat-grove/config.json に保存します（パーミッション: 600）
 ```
 
 ### APIキーの操作コマンド
 
 ```bash
 # 設定・変更（上書き保存）
-veer config set apikey.claude sk-ant-xxx-new
+chatgrove config set apikey.claude sk-ant-xxx-new
 
 # 削除
-veer config unset apikey.claude
+chatgrove config unset apikey.claude
 
 # 確認（マスク表示）
-veer config get
+chatgrove config get
   provider: claude
   apikey.claude:  sk-ant-...xxxx
   apikey.openai:  未設定
   apikey.gemini:  AIza...xxxx
 
 # 検証（実際にAPIを叩いて有効か確認）
-veer config verify apikey.claude
+chatgrove config verify apikey.claude
   ✓ Claude APIキーは有効です
   ✗ OpenAI APIキーが無効です（401 Unauthorized）
 ```
@@ -122,7 +122,7 @@ veer config verify apikey.claude
 
 ```bash
 ✗ APIキーが無効です
-  veer config set apikey.claude <新しいキー> で更新してください
+  chatgrove config set apikey.claude <新しいキー> で更新してください
 ```
 
 ### Goの実装
@@ -132,9 +132,9 @@ veer config verify apikey.claude
 ```go
 import "github.com/zalando/go-keyring"
 
-keyring.Set("veer", "claude", "sk-ant-xxx")   // 保存・上書き
-keyring.Get("veer", "claude")                  // 取得
-keyring.Delete("veer", "claude")               // 削除
+keyring.Set("chat-grove", "claude", "sk-ant-xxx")   // 保存・上書き
+keyring.Get("chat-grove", "claude")                  // 取得
+keyring.Delete("chat-grove", "claude")               // 削除
 ```
 
 ### config.jsonの構造
@@ -207,7 +207,7 @@ keyring.Delete("veer", "claude")               // 削除
 ## セッションの開始
 
 ```bash
-$ veer new
+$ chatgrove new
 → TUI起動、チャット欄にフォーカス
   タイトルは「無題」で仮作成
 
@@ -276,7 +276,7 @@ you> /summarize   # 現在のノードの要約を即時生成・更新
 
 ### 設定でOFFにする
 ```bash
-veer config set summary.auto false
+chatgrove config set summary.auto false
 # → /summarize のみで生成（コスト重視の場合）
 ```
 
@@ -376,7 +376,7 @@ you> /goto 存在しないノード
 
 ```bash
 ✗ ルートノードは削除できません
-  セッションごと削除する場合は veer sessions rm <id>
+  セッションごと削除する場合は chatgrove sessions rm <id>
 ```
 
 ---
@@ -385,7 +385,7 @@ you> /goto 存在しないノード
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  veer — 機械学習 · claude-sonnet                    │
+│  chat-grove — 機械学習 · claude-sonnet                    │
 ├─────────────────────┬───────────────────────────────┤
 │  knowledge tree ◉  │  chat                         │
 │                     │                               │
@@ -424,35 +424,35 @@ you> /goto 存在しないノード
 
 ```bash
 # セッション（TUI起動）
-veer new                         # 新規セッション開始
-veer open                        # 最後のセッションを再開
-veer open <id>                   # IDを指定して再開
+chatgrove new                         # 新規セッション開始
+chatgrove open                        # 最後のセッションを再開
+chatgrove open <id>                   # IDを指定して再開
 
 # セッション管理
-veer sessions                    # セッション一覧
-veer sessions rm <id>            # 指定セッションを削除
-veer sessions rm --all           # 全セッションを削除
+chatgrove sessions                    # セッション一覧
+chatgrove sessions rm <id>            # 指定セッションを削除
+chatgrove sessions rm --all           # 全セッションを削除
 
 # エクスポート
-veer export <id>                 # Markdownでエクスポート（要約＋メモ＋会話ログ全件）
-veer export <id> --no-log        # 要約＋メモのみ
+chatgrove export <id>                 # Markdownでエクスポート（要約＋メモ＋会話ログ全件）
+chatgrove export <id> --no-log        # 要約＋メモのみ
 
 # 設定
-veer config set provider claude
-veer config set apikey.claude sk-ant-xxx
-veer config set apikey.groq gsk_xxxxxxxxxx
-veer config set model.groq llama-3.3-70b-versatile
-veer config set provider custom
-veer config set custom.endpoint http://localhost:11434/v1
-veer config set custom.model llama3.2
-veer config unset apikey.claude
-veer config get
-veer config verify apikey.claude
-veer config set summary.auto false
+chatgrove config set provider claude
+chatgrove config set apikey.claude sk-ant-xxx
+chatgrove config set apikey.groq gsk_xxxxxxxxxx
+chatgrove config set model.groq llama-3.3-70b-versatile
+chatgrove config set provider custom
+chatgrove config set custom.endpoint http://localhost:11434/v1
+chatgrove config set custom.model llama3.2
+chatgrove config unset apikey.claude
+chatgrove config get
+chatgrove config verify apikey.claude
+chatgrove config set summary.auto false
 
 # バージョン
-veer version
-veer update
+chatgrove version
+chatgrove update
 ```
 
 ---
@@ -480,8 +480,8 @@ veer update
 **ai**: 説明変数と目的変数の線形な関係を...
 ```
 
-- `veer export <id>` → 要約＋メモ＋会話ログ全件
-- `veer export <id> --no-log` → 要約＋メモのみ
+- `chatgrove export <id>` → 要約＋メモ＋会話ログ全件
+- `chatgrove export <id> --no-log` → 要約＋メモのみ
 - JSON出力は不要。生のセッションファイルを直接参照することで代替。
 
 ---
@@ -491,7 +491,7 @@ veer update
 ### 保存場所
 
 ```
-~/.config/veer/
+~/.config/chat-grove/
   config.json
   sessions/
     2026-04-14_abc123/
@@ -503,7 +503,7 @@ veer update
   update-check.json
 ```
 
-- Windows の場合は `%APPDATA%\veer\` に対応
+- Windows の場合は `%APPDATA%\chat-grove\` に対応
 - ターンごとにファイルへ追記（プロセスが突然終了しても消えない）
 
 ### ストレージ管理
@@ -518,7 +518,7 @@ veer update
 ## アップデート通知
 
 - 起動時にバックグラウンドでGitHub APIを非同期確認
-- 結果を `~/.config/veer/update-check.json` にキャッシュ
+- 結果を `~/.config/chat-grove/update-check.json` にキャッシュ
 - 新バージョンがあれば次回起動時に表示
 
 | 設定 | 値 |
@@ -526,30 +526,30 @@ veer update
 | チェック間隔 | 24時間に1回 |
 | タイムアウト | 1秒（超えたらスキップ） |
 | オフライン時 | エラーを出さず無視 |
-| 無効化 | `VEER_NO_UPDATE_CHECK=1` |
+| 無効化 | `CHATGROVE_NO_UPDATE_CHECK=1` |
 
 ### 配布方法別の案内メッセージ
 
 | 配布方法 | 案内メッセージ |
 |---|---|
 | バイナリ直配布 | GitHub ReleasesのURL |
-| Homebrew | `brew upgrade veer` |
-| npm | `npm install -g veer` |
+| Homebrew | `brew upgrade chat-grove` |
+| npm | `npm install -g chat-grove` |
 
 ---
 
 ## 配布方法
 
 - バイナリ直配布（GitHub Releases）
-- Homebrew（`brew install veer`）
+- Homebrew（`brew install chat-grove`）
 - npm（バイナリをpostinstallでダウンロードする方式）
 - GitHub ActionsでCIビルド・クロスコンパイル
 
 ```bash
-GOOS=darwin  GOARCH=arm64 go build -o veer-darwin-arm64
-GOOS=darwin  GOARCH=amd64 go build -o veer-darwin-x64
-GOOS=linux   GOARCH=amd64 go build -o veer-linux-x64
-GOOS=windows GOARCH=amd64 go build -o veer-win-x64.exe
+GOOS=darwin  GOARCH=arm64 go build -o chatgrove-darwin-arm64
+GOOS=darwin  GOARCH=amd64 go build -o chatgrove-darwin-x64
+GOOS=linux   GOARCH=amd64 go build -o chatgrove-linux-x64
+GOOS=windows GOARCH=amd64 go build -o chatgrove-win-x64.exe
 ```
 
 ---

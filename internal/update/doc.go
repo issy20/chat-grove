@@ -1,9 +1,9 @@
-// Package update は Veer のアップデートチェック / 通知 / `veer update` 案内を
+// Package update は chat-grove のアップデートチェック / 通知 / `chatgrove update` 案内を
 // 実装する。
 //
 // 本パッケージは GitHub Releases API (`/repos/<owner>/<repo>/releases/latest`)
-// から `tag_name` を取得し、`~/.config/veer/update-check.json` にキャッシュ
-// (24h TTL) して、起動時にバナー表示や `veer update` コマンドで案内する。
+// から `tag_name` を取得し、`~/.config/chat-grove/update-check.json` にキャッシュ
+// (24h TTL) して、起動時にバナー表示や `chatgrove update` コマンドで案内する。
 //
 // 設計上の重要ポイント:
 //
@@ -11,7 +11,7 @@
 //     注入し、`httptest` + `memfs` で完全ヘッドレステスト可能にする
 //   - バックグラウンドチェックは fire-and-forget の goroutine で、エラーを
 //     呑み込んで CLI 本体に絶対に影響しない
-//   - `VEER_NO_UPDATE_CHECK=1` または開発ビルド (`version == "dev"`) は
+//   - `CHATGROVE_NO_UPDATE_CHECK=1` または開発ビルド (`version == "dev"`) は
 //     チェックを完全スキップ
 //   - SemVer 比較はシンプル実装 (1.2.3 形式のみ、pre-release は非対応)
 //
@@ -25,13 +25,13 @@
 //
 //	checker := update.NewChecker(
 //	    update.WithHTTPDoer(httpClient),
-//	    update.WithReleaseURL("https://api.github.com/repos/issy20/veer/releases/latest"),
+//	    update.WithReleaseURL("https://api.github.com/repos/issy20/chat-grove/releases/latest"),
 //	)
 //	checker.CheckInBackground(currentVersion)  // 起動時に呼ぶ (non-blocking)
 //	if msg := checker.BannerMessage(currentVersion); msg != "" {
 //	    fmt.Fprintln(os.Stderr, msg)
 //	}
-//	result, err := checker.CheckSync(ctx)       // `veer update` で呼ぶ (同期)
+//	result, err := checker.CheckSync(ctx)       // `chatgrove update` で呼ぶ (同期)
 //
 // # テスト方法
 //

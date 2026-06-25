@@ -36,7 +36,7 @@ func fieldOrUnknown(s string) string {
 	return s
 }
 
-// newVersionCmd は `veer version` サブコマンドを構築する。
+// newVersionCmd は `chatgrove version` サブコマンドを構築する。
 //
 // 通常出力: バージョン文字列 1 行のみ
 // --verbose: + commit / buildDate / Go バージョン / GOOS / GOARCH を付加した複数行
@@ -44,7 +44,7 @@ func newVersionCmd(c *config) *cobra.Command {
 	var verbose bool
 	cmd := &cobra.Command{
 		Use:   "version",
-		Short: "veer のバージョンを表示する",
+		Short: "chat-grove のバージョンを表示する",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			v := versionString(c)

@@ -5,10 +5,10 @@ import (
 	"os"
 	"time"
 
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/persistence"
-	"github.com/issy20/veer/internal/provider/registry"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/persistence"
+	"github.com/issy20/chat-grove/internal/provider/registry"
 )
 
 // Option は [NewRunner] の挙動を変更する Functional Option。

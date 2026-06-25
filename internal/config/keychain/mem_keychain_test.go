@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/issy20/veer/internal/config/keychain"
+	"github.com/issy20/chat-grove/internal/config/keychain"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

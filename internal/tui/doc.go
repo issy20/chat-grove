@@ -1,9 +1,9 @@
-// Package tui は Veer のフルスクリーン Terminal User Interface を実装する。
+// Package tui は chat-grove のフルスクリーン Terminal User Interface を実装する。
 //
 // 本パッケージは [Bubble Tea] (Elm Architecture) を採用し、`internal/cli` で
 // 定義された [cli.TUIRunner] interface を満たす [Runner] を公開する。
-// 本番では `cmd/veer/main.go` が [NewRunner] を構築し
-// `cli.WithTUIRunner(...)` 経由で注入することで `veer new` / `veer open` の
+// 本番では `cmd/chatgrove/main.go` が [NewRunner] を構築し
+// `cli.WithTUIRunner(...)` 経由で注入することで `chatgrove new` / `chatgrove open` の
 // 実体が起動する。
 //
 // [Bubble Tea]: https://github.com/charmbracelet/bubbletea

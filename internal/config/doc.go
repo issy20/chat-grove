@@ -1,4 +1,4 @@
-// Package config は Veer CLI の設定値と API キーを管理するレイヤを提供する。
+// Package config は chat-grove CLI の設定値と API キーを管理するレイヤを提供する。
 //
 // 設定の物理レイアウトは `<baseDir>/config.json` (パーミッション 0600) と
 // OS キーチェーン (zalando/go-keyring 経由) の 2 ストレージで構成される。
@@ -31,9 +31,9 @@
 // # ベースディレクトリの解決優先順位
 //
 //  1. [WithBaseDir] で明示指定
-//  2. 環境変数 VEER_HOME (全 OS 共通)
-//  3. Windows: APPDATA/veer
-//  4. その他: XDG_CONFIG_HOME/veer または HOME/.config/veer
+//  2. 環境変数 CHATGROVE_HOME (全 OS 共通)
+//  3. Windows: APPDATA/chat-grove
+//  4. その他: XDG_CONFIG_HOME/chat-grove または HOME/.config/chat-grove
 //
 // # エラー一覧
 //

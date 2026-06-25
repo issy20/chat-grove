@@ -3,7 +3,7 @@ package persistence
 import (
 	"time"
 
-	"github.com/issy20/veer/internal/domain"
+	"github.com/issy20/chat-grove/internal/domain"
 )
 
 // Repository は永続化操作の公開 API。

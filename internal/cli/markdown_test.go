@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/issy20/veer/internal/domain"
+	"github.com/issy20/chat-grove/internal/domain"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

@@ -1,6 +1,6 @@
 package openaicompat
 
-import "github.com/issy20/veer/internal/provider"
+import "github.com/issy20/chat-grove/internal/provider"
 
 // chatCompletionRequest は POST /chat/completions のリクエストボディ。
 // OpenAI と同形式だが、本パッケージの独立性を保つため意図的にコピー定義。

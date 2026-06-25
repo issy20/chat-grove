@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

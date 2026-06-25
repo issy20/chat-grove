@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/issy20/veer/internal/persistence"
+	"github.com/issy20/chat-grove/internal/persistence"
 )
 
 // errNoRepository は repo 未注入時の sentinel。
@@ -22,7 +22,7 @@ func requireRepo(c *config, cmd *cobra.Command) (persistence.Repository, error) 
 	return c.repo, nil
 }
 
-// newSessionsCmd は `veer sessions` 親コマンド (引数なしで一覧表示)。
+// newSessionsCmd は `chatgrove sessions` 親コマンド (引数なしで一覧表示)。
 func newSessionsCmd(c *config) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "sessions",
@@ -59,7 +59,7 @@ func runSessionsList(cmd *cobra.Command, repo persistence.Repository) error {
 	return tw.Flush()
 }
 
-// newSessionsRmCmd は `veer sessions rm <id>` または `veer sessions rm --all` を構築する。
+// newSessionsRmCmd は `chatgrove sessions rm <id>` または `chatgrove sessions rm --all` を構築する。
 func newSessionsRmCmd(c *config) *cobra.Command {
 	var all bool
 	cmd := &cobra.Command{

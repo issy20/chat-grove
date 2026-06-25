@@ -1,8 +1,8 @@
 package tui
 
 import (
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/provider"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/provider"
 )
 
 // chatReplyMsg は chatCmd が成功したときに返す tea.Msg。

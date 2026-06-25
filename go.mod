@@ -1,4 +1,4 @@
-module github.com/issy20/veer
+module github.com/issy20/chat-grove
 
 go 1.25.0
 

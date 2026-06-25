@@ -1,4 +1,4 @@
-// Package domain は Veer CLI の中核となる知識ツリーのドメインモデルを提供する。
+// Package domain は chat-grove CLI の中核となる知識ツリーのドメインモデルを提供する。
 //
 // 本パッケージは標準ライブラリ以外への依存を持たず、ファイルI/O・HTTP・TUI から
 // 完全に独立している。集約ルートとなる Session 型がツリー全体の整合性

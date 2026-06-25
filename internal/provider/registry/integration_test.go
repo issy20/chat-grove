@@ -7,12 +7,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
-	"github.com/issy20/veer/internal/provider"
-	"github.com/issy20/veer/internal/provider/claude"
-	"github.com/issy20/veer/internal/provider/registry"
+	"github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/provider"
+	"github.com/issy20/chat-grove/internal/provider/claude"
+	"github.com/issy20/chat-grove/internal/provider/registry"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -39,7 +39,7 @@ func TestIntegration_ManagerVerify_Claude(t *testing.T) {
 	r := resolverWithClaudeURL(t, mem, mk, srv)
 
 	mgr, err := config.New(
-		config.WithBaseDir("/veer"),
+		config.WithBaseDir("/chat-grove"),
 		config.WithFS(mem),
 		config.WithKeychain(mk),
 		config.WithVerifier(registry.NewVerifier(r)),
@@ -55,7 +55,7 @@ func TestIntegration_ManagerVerify_KeyNotSet(t *testing.T) {
 	mk := keychain.NewMem() // 空
 
 	mgr, err := config.New(
-		config.WithBaseDir("/veer"),
+		config.WithBaseDir("/chat-grove"),
 		config.WithFS(mem),
 		config.WithKeychain(mk),
 		config.WithVerifier(registry.NewVerifier(registry.Default(http.DefaultClient, configAdapter{}))),
@@ -73,7 +73,7 @@ func TestIntegration_ManagerVerify_UnknownProvider(t *testing.T) {
 	require.NoError(t, mk.Set("unknown", "k"))
 
 	mgr, err := config.New(
-		config.WithBaseDir("/veer"),
+		config.WithBaseDir("/chat-grove"),
 		config.WithFS(mem),
 		config.WithKeychain(mk),
 		config.WithVerifier(registry.NewVerifier(registry.Default(http.DefaultClient, configAdapter{mgr: nil}))),
@@ -111,7 +111,7 @@ func (c claudeURLResolver) Get(name string) (provider.Provider, error) {
 
 func resolverWithClaudeURL(t *testing.T, mem persistencefs.FS, mk keychain.Keychain, srv *httptest.Server) registry.Resolver {
 	mgr, err := config.New(
-		config.WithBaseDir("/veer"),
+		config.WithBaseDir("/chat-grove"),
 		config.WithFS(mem),
 		config.WithKeychain(mk),
 	)

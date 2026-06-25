@@ -1,6 +1,6 @@
 package openai
 
-import "github.com/issy20/veer/internal/provider"
+import "github.com/issy20/chat-grove/internal/provider"
 
 // chatCompletionRequest は POST /v1/chat/completions のリクエストボディ。
 type chatCompletionRequest struct {

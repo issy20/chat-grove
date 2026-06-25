@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/provider"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/provider"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

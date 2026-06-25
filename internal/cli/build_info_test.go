@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/issy20/veer/internal/update"
+	"github.com/issy20/chat-grove/internal/update"
 
 	"github.com/stretchr/testify/assert"
 )

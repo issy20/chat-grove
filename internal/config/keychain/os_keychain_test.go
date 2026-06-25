@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/issy20/veer/internal/config/keychain"
+	"github.com/issy20/chat-grove/internal/config/keychain"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,12 +19,12 @@ func TestNewOS_ReturnsKeychain(t *testing.T) {
 // TestOSKeychain_Smoke は実 OS キーチェーンに対する smoke test。
 // CI 環境で keychain が無効化されている場合は skip。
 func TestOSKeychain_Smoke(t *testing.T) {
-	if os.Getenv("VEER_SKIP_OS_KEYCHAIN") != "" {
-		t.Skip("VEER_SKIP_OS_KEYCHAIN set, skipping OS keychain smoke test")
+	if os.Getenv("CHATGROVE_SKIP_OS_KEYCHAIN") != "" {
+		t.Skip("CHATGROVE_SKIP_OS_KEYCHAIN set, skipping OS keychain smoke test")
 	}
 
 	k := keychain.NewOS()
-	const provider = "veer-test-do-not-use"
+	const provider = "chat-grove-test-do-not-use"
 
 	// クリーンアップを保証
 	t.Cleanup(func() { _ = k.Delete(provider) })
@@ -53,12 +53,12 @@ func TestOSKeychain_Smoke(t *testing.T) {
 }
 
 func TestOSKeychain_DeleteIsIdempotent_Smoke(t *testing.T) {
-	if os.Getenv("VEER_SKIP_OS_KEYCHAIN") != "" {
-		t.Skip("VEER_SKIP_OS_KEYCHAIN set, skipping OS keychain smoke test")
+	if os.Getenv("CHATGROVE_SKIP_OS_KEYCHAIN") != "" {
+		t.Skip("CHATGROVE_SKIP_OS_KEYCHAIN set, skipping OS keychain smoke test")
 	}
 
 	k := keychain.NewOS()
-	const provider = "veer-test-never-set"
+	const provider = "chat-grove-test-never-set"
 
 	err := k.Delete(provider)
 	if err != nil {

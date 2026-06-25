@@ -1,4 +1,4 @@
-// Package provider は Veer CLI から AI プロバイダー (Claude / OpenAI /
+// Package provider は chat-grove CLI から AI プロバイダー (Claude / OpenAI /
 // Gemini / OpenAI 互換) への HTTP I/O を抽象化する。
 //
 // 本パッケージはトップレベルで共通の contract を提供し、各プロバイダーの

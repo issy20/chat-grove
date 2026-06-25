@@ -5,8 +5,8 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // Manager は config.json + キーチェーン + Verifier を集約した公開 API。

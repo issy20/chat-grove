@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/issy20/veer/internal/config/keychain"
+	"github.com/issy20/chat-grove/internal/config/keychain"
 )
 
 // SaveOutcome は [Manager.SetAPIKey] の保存結果メタデータ。

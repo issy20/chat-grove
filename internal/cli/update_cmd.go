@@ -5,17 +5,17 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/issy20/veer/internal/update"
+	"github.com/issy20/chat-grove/internal/update"
 )
 
-// repoOwner / repoName は `veer update` の出力で使う GitHub リポジトリ情報。
+// repoOwner / repoName は `chatgrove update` の出力で使う GitHub リポジトリ情報。
 // 将来差し替え可能にする場合は WithRepo Option を追加するが、現状は固定。
 const (
 	repoOwner = "issy20"
-	repoName  = "veer"
+	repoName  = "chat-grove"
 )
 
-// newUpdateCmd は `veer update` サブコマンドを構築する。
+// newUpdateCmd は `chatgrove update` サブコマンドを構築する。
 //
 //   - updateChecker 未注入 → エラー (本番では起こらない防衛)
 //   - buildInfo.Version が dev → 開発ビルド向けメッセージ
@@ -47,7 +47,7 @@ func newUpdateCmd(c *config) *cobra.Command {
 			}
 
 			if update.CompareSemver(current, result.Latest) >= 0 {
-				printOK(cmd.OutOrStdout(), "Veer は最新です (%s)", current)
+				printOK(cmd.OutOrStdout(), "chat-grove は最新です (%s)", current)
 				return nil
 			}
 

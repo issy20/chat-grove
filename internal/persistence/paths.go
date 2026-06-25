@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/issy20/veer/internal/domain"
+	"github.com/issy20/chat-grove/internal/domain"
 )
 
 // パス組み立てヘルパ（package-private）。

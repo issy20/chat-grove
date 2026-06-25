@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,11 +28,11 @@ func TestDisplay_KeychainKeyForKnownProvider(t *testing.T) {
 
 func TestDisplay_ConfigFallbackKey(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json",
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json",
 		[]byte(`{"version":1,"apiKeys":{"openai":"sk-fallback-1234567890"}}`), 0o600))
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(keychain.NewMem()))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(keychain.NewMem()))
 	require.NoError(t, err)
 
 	di := m.Display()
@@ -76,14 +76,14 @@ func TestDisplay_CustomProviderInProvidersMapIsIncluded(t *testing.T) {
 
 func TestDisplay_StripsAPIKeyFromProvidersCopy(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 	// ProviderConfig.APIKey を直接設定 (フォールバック想定)
-	require.NoError(t, mem.WriteFile("/veer/config.json", []byte(`{
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json", []byte(`{
 	  "version": 1,
 	  "providers": {"groq": {"type": "openai-compat", "apiKey": "should-not-leak"}}
 	}`), 0o600))
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(keychain.NewMem()))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(keychain.NewMem()))
 	require.NoError(t, err)
 
 	di := m.Display()
@@ -112,10 +112,10 @@ func TestDisplay_MutatingDoesNotAffectManager(t *testing.T) {
 
 func TestDisplay_KeychainErrorTreatedAsUnset(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 	failingKC := &failingKeychain{getErr: assertAnyError("keychain backend down")}
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(failingKC))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(failingKC))
 	require.NoError(t, err)
 
 	di := m.Display()

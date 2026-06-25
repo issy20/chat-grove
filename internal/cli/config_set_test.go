@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

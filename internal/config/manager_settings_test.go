@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,7 +21,7 @@ func TestSetProvider_PersistsAndReflectsInSnapshot(t *testing.T) {
 	assert.Equal(t, "claude", m.GetProvider())
 
 	// 別 Manager で読み戻して永続化されていることを確認
-	m2, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(keychain.NewMem()))
+	m2, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(keychain.NewMem()))
 	require.NoError(t, err)
 	assert.Equal(t, "claude", m2.GetProvider())
 }
@@ -48,10 +48,10 @@ func TestSetProvider_InvalidCharsReturnsInvalidProviderError(t *testing.T) {
 
 func TestSetProvider_SaveFailureRollsBack(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(keychain.NewMem()),
 	)
@@ -151,7 +151,7 @@ func TestUnsetProviderConfig_MissingIsIdempotent(t *testing.T) {
 	require.NoError(t, m.UnsetProviderConfig("never-set"))
 
 	// 保存も走っているはず (config.json が作成されている)
-	_, err := mem.Stat("/veer/config.json")
+	_, err := mem.Stat("/chat-grove/config.json")
 	require.NoError(t, err)
 }
 
@@ -183,7 +183,7 @@ func TestSetSummaryAuto_TogglesAndPersists(t *testing.T) {
 	assert.False(t, m.Snapshot().Summary.Auto)
 
 	// 永続化確認
-	m2, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(keychain.NewMem()))
+	m2, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(keychain.NewMem()))
 	require.NoError(t, err)
 	assert.False(t, m2.Snapshot().Summary.Auto)
 }

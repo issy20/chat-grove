@@ -27,7 +27,7 @@ var helpCommands = []struct {
 // renderHelp はヘルプオーバーレイを中央配置で描画する。
 func renderHelp(width, height int, km keymap) string {
 	var b strings.Builder
-	b.WriteString(lipgloss.NewStyle().Bold(true).Render("Veer — ヘルプ"))
+	b.WriteString(lipgloss.NewStyle().Bold(true).Render("chat-grove — ヘルプ"))
 	b.WriteString("\n\n")
 
 	b.WriteString(lipgloss.NewStyle().Bold(true).Render("テキストコマンド"))

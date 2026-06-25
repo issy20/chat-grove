@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/issy20/veer/internal/domain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/domain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // fileRepository は [Repository] のファイルシステムベースの実装。

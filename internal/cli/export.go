@@ -5,10 +5,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/issy20/veer/internal/persistence"
+	"github.com/issy20/chat-grove/internal/persistence"
 )
 
-// newExportCmd は `veer export <id>` を構築する。
+// newExportCmd は `chatgrove export <id>` を構築する。
 // LoadSession → formatSessionMarkdown → stdout。
 func newExportCmd(c *config) *cobra.Command {
 	var noLog bool

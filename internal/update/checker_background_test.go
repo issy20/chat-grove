@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,7 +28,7 @@ func setupCheckerEnv(t *testing.T, srv *httptest.Server, envVal string, now time
 	return c, fs
 }
 
-func TestCheckInBackground_VEER_NO_UPDATE_CHECK_Skip(t *testing.T) {
+func TestCheckInBackground_CHATGROVE_NO_UPDATE_CHECK_Skip(t *testing.T) {
 	called := false
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		called = true
@@ -38,7 +38,7 @@ func TestCheckInBackground_VEER_NO_UPDATE_CHECK_Skip(t *testing.T) {
 	c, _ := setupCheckerEnv(t, srv, "1", time.Now())
 	c.CheckInBackground("1.0.0")
 	c.waitBackground()
-	assert.False(t, called, "HTTP should not be called when VEER_NO_UPDATE_CHECK=1")
+	assert.False(t, called, "HTTP should not be called when CHATGROVE_NO_UPDATE_CHECK=1")
 }
 
 func TestCheckInBackground_DevBuild_Skip(t *testing.T) {

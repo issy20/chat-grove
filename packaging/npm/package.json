@@ -1,15 +1,15 @@
 {
-  "name": "veer",
+  "name": "chat-grove",
   "version": "0.0.0",
   "description": "AI-powered knowledge tree CLI built with Go and Bubble Tea",
   "license": "MIT",
-  "homepage": "https://github.com/issy20/veer",
+  "homepage": "https://github.com/issy20/chat-grove",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/issy20/veer.git"
+    "url": "git+https://github.com/issy20/chat-grove.git"
   },
   "bin": {
-    "veer": "bin/veer"
+    "chatgrove": "bin/chatgrove"
   },
   "scripts": {
     "postinstall": "node install.js"

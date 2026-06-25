@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
-	"github.com/issy20/veer/internal/update"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/update"
 
 	"github.com/spf13/cobra"
 
@@ -46,7 +46,7 @@ func makeCheckerWithUpgrade(t *testing.T) *update.Checker {
 
 // fakeCmd は cobra.Command の最小ラッパ (Name と HasParent をテストで使う)。
 func makeCmd(name string, hasParent bool) *cobra.Command {
-	root := &cobra.Command{Use: "veer"}
+	root := &cobra.Command{Use: "chatgrove"}
 	if !hasParent {
 		return root
 	}
@@ -73,7 +73,7 @@ func TestBannerLine_SuppressedSubcommand_ReturnsEmpty(t *testing.T) {
 func TestBannerLine_RootIsSuppressed(t *testing.T) {
 	ch := makeCheckerWithUpgrade(t)
 	c := &config{buildInfo: BuildInfo{Version: "1.0.0"}, updateChecker: ch}
-	out := bannerLine(c, makeCmd("veer", false), alwaysTTY)
+	out := bannerLine(c, makeCmd("chatgrove", false), alwaysTTY)
 	assert.Equal(t, "", out)
 }
 

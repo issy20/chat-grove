@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // cachedResult は `update-check.json` の中身。

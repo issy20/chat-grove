@@ -5,10 +5,10 @@ import (
 	"errors"
 	"testing"
 
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/domain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
-	"github.com/issy20/veer/internal/provider"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/domain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/provider"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/stretchr/testify/assert"

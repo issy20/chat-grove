@@ -2,7 +2,7 @@
 // install.js — npm postinstall ダウンローダ
 //
 // process.platform / process.arch から GitHub Releases のバイナリ URL を組み立て、
-// ダウンロードして bin/veer に配置する。
+// ダウンロードして bin/chatgrove に配置する。
 //
 // 失敗時は警告を出して exit code 0 で終了 (npm install を成功させる)。
 'use strict';
@@ -13,7 +13,7 @@ const https = require('https');
 
 const PACKAGE = require('./package.json');
 const REPO_OWNER = 'issy20';
-const REPO_NAME = 'veer';
+const REPO_NAME = 'chat-grove';
 const VERSION = PACKAGE.version;
 
 const PLATFORM_MAP = {
@@ -33,11 +33,11 @@ function resolveAsset() {
   if (!os || !arch) {
     return null;
   }
-  // veer は darwin (arm64/amd64) + linux (amd64) + windows (amd64) のみサポート
+  // chat-grove は darwin (arm64/amd64) + linux (amd64) + windows (amd64) のみサポート
   if (os === 'linux' && arch !== 'amd64') return null;
   if (os === 'windows' && arch !== 'amd64') return null;
   const ext = os === 'windows' ? '.exe' : '';
-  const name = `veer-${VERSION}-${os}-${arch}${ext}`;
+  const name = `chatgrove-${VERSION}-${os}-${arch}${ext}`;
   const url = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/download/v${VERSION}/${name}`;
   return { name, url, ext };
 }
@@ -71,27 +71,27 @@ async function main() {
   const asset = resolveAsset();
   if (!asset) {
     console.warn(
-      `[veer] unsupported platform: ${process.platform}/${process.arch}. ` +
-        'Skipping download. Please install from https://github.com/issy20/veer/releases manually.',
+      `[chat-grove] unsupported platform: ${process.platform}/${process.arch}. ` +
+        'Skipping download. Please install from https://github.com/issy20/chat-grove/releases manually.',
     );
     return;
   }
 
   const binDir = path.join(__dirname, 'bin');
   fs.mkdirSync(binDir, { recursive: true });
-  const dest = path.join(binDir, 'veer' + asset.ext);
+  const dest = path.join(binDir, 'chatgrove' + asset.ext);
 
   try {
     await downloadTo(asset.url, dest);
-    console.log(`[veer] installed ${asset.name} -> ${dest}`);
+    console.log(`[chat-grove] installed ${asset.name} -> ${dest}`);
   } catch (err) {
     console.warn(
-      `[veer] failed to download ${asset.url}: ${err.message}. ` +
-        'Please install manually from https://github.com/issy20/veer/releases.',
+      `[chat-grove] failed to download ${asset.url}: ${err.message}. ` +
+        'Please install manually from https://github.com/issy20/chat-grove/releases.',
     );
   }
 }
 
 main().catch((err) => {
-  console.warn('[veer] unexpected error during postinstall:', err);
+  console.warn('[chat-grove] unexpected error during postinstall:', err);
 });

@@ -3,7 +3,7 @@ package persistence
 import (
 	"time"
 
-	"github.com/issy20/veer/internal/domain"
+	"github.com/issy20/chat-grove/internal/domain"
 )
 
 // docVersion は session.json / node_*.json のスキーマバージョン。

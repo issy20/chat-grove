@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // Example はテスト容易な依存注入 (memfs + memkc) を用いて典型的な
@@ -17,7 +17,7 @@ func Example() {
 	mk := keychain.NewMem()
 
 	m, err := config.New(
-		config.WithBaseDir("/example/veer"),
+		config.WithBaseDir("/example/chat-grove"),
 		config.WithFS(mem),
 		config.WithKeychain(mk),
 	)

@@ -1,4 +1,4 @@
-# Veer
+# chat-grove
 
 AI と対話しながら「ひとつのテーマ」を体系的に深掘りする CLI ツール。
 lazygit 風のフルスクリーン TUI で、会話の遷移をリアルタイムに知識ツリーとして
@@ -10,76 +10,93 @@ lazygit 風のフルスクリーン TUI で、会話の遷移をリアルタイ�
 
 - AI プロバイダー BYOK 方式 (Anthropic Claude / OpenAI / Google Gemini /
   Ollama 等の OpenAI 互換エンドポイント)
-- API キーは OS キーチェーンに保存 (フォールバックで `~/.config/veer/config.json`)
+- API キーは OS キーチェーンに保存 (フォールバックで `~/.config/chat-grove/config.json`)
 - ツリー操作 (`/dive` / `/branch` / `/up` / `/goto` / `/delete` 等) で
   知識を構造的に育てる
 - ノード離脱時にバックグラウンドで自動要約 (`summary.auto` で OFF 可)
 - 1 ターン目に AI がセッションタイトルを自動命名
-- Markdown エクスポート (`veer export <id>`)
+- Markdown エクスポート (`chatgrove export <id>`)
 
 ## インストール
 
 ### Homebrew
 
 ```bash
-brew install issy20/tap/veer
+brew install issy20/tap/chat-grove
 ```
 
 ### npm
 
 ```bash
-npm install -g veer
+npm install -g chat-grove
 ```
 
 ### GitHub Releases (バイナリ直配布)
 
-[Releases ページ](https://github.com/issy20/veer/releases) からプラットフォームに
+[Releases ページ](https://github.com/issy20/chat-grove/releases) からプラットフォームに
 合ったバイナリをダウンロードして PATH の通った場所に配置してください。
 
 対応プラットフォーム: macOS (arm64 / amd64), Linux (amd64), Windows (amd64)
+
+## 旧 `veer` からのアップグレード
+
+旧プロダクト名 `veer` を使っていた場合、初回起動時に以下を **自動で一度だけ** 移行します
+（手動操作は不要です）。
+
+- **データディレクトリ**: `~/.config/veer/` → `~/.config/chat-grove/`
+  （`config.json`・保存済みセッション・アップデートチェックのキャッシュを含む）
+- **OS キーチェーン**: サービス名 `veer` → `chat-grove`（保存済み API キー）
+
+移行が実行されると、その旨を stderr に通知します。移行は新しい `~/.config/chat-grove/` が
+まだ存在しない初回起動時のみ走り、以降は何もしません。失敗してもアプリの起動は継続します。
+
+> **注意**: `CHATGROVE_HOME` で保存先を任意のパスに指定している場合、旧 `veer` の保存先を
+> 機械的に特定できないためディレクトリ移行はスキップされます（必要に応じて手動で移動してください）。
+> また旧環境変数 `VEER_HOME` / `VEER_NO_UPDATE_CHECK` は `CHATGROVE_HOME` /
+> `CHATGROVE_NO_UPDATE_CHECK` に置き換わっています。
 
 ## セットアップ
 
 ```bash
 # プロバイダーを選択
-veer config set provider claude
+chatgrove config set provider claude
 
 # API キーを設定 (OS キーチェーンに保存)
-veer config set apikey.claude sk-ant-xxxxxxxxxxxx
+chatgrove config set apikey.claude sk-ant-xxxxxxxxxxxx
 
 # API キーが有効か検証
-veer config verify apikey.claude
+chatgrove config verify apikey.claude
 ```
 
 設定内容の確認:
 
 ```bash
-veer config get
+chatgrove config get
 ```
 
 ## クイックスタート
 
 ```bash
 # 新規セッションを TUI で開始
-veer new
+chatgrove new
 
 # 既存セッションの一覧
-veer sessions
+chatgrove sessions
 
 # 既存セッションを再開 (引数なしで最新)
-veer open
-veer open 2026-05-13_abc12345
+chatgrove open
+chatgrove open 2026-05-13_abc12345
 
 # Markdown エクスポート
-veer export 2026-05-13_abc12345 > notes.md
+chatgrove export 2026-05-13_abc12345 > notes.md
 ```
 
 ## バージョン情報
 
 ```bash
-veer version            # 例: 1.2.3
-veer version --verbose  # version / commit / built / Go / OS/Arch
-veer update             # 新バージョンの確認と更新案内
+chatgrove version            # 例: 1.2.3
+chatgrove version --verbose  # version / commit / built / Go / OS/Arch
+chatgrove update             # 新バージョンの確認と更新案内
 ```
 
 ## アップデート通知
@@ -87,12 +104,12 @@ veer update             # 新バージョンの確認と更新案内
 起動時に GitHub Releases をバックグラウンドで非同期確認し (24h キャッシュ)、
 新版があれば次回起動時に 1 行バナーを stderr に表示します。
 
-無効化: `export VEER_NO_UPDATE_CHECK=1`
+無効化: `export CHATGROVE_NO_UPDATE_CHECK=1`
 
 ## 開発者向け
 
 ```bash
-make build         # bin/veer を生成
+make build         # bin/chatgrove を生成
 make test          # go test -race -cover ./...
 make release VERSION=1.2.3  # dist/ に 4 OS/ARCH のバイナリを生成
 make checksums     # dist/SHA256SUMS を生成

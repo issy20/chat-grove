@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // configFileName は baseDir 直下に置かれる設定ファイル名。

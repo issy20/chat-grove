@@ -1,6 +1,6 @@
 package gemini
 
-import "github.com/issy20/veer/internal/provider"
+import "github.com/issy20/chat-grove/internal/provider"
 
 // generateContentRequest は POST /v1beta/models/{model}:generateContent のボディ。
 type generateContentRequest struct {

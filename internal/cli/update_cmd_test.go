@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
-	"github.com/issy20/veer/internal/update"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/update"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -80,8 +80,8 @@ func TestUpdateCmd_NewerAvailable_ShowsUpdateMessage(t *testing.T) {
 	out := stdout.String()
 	assert.Contains(t, out, "現在: 1.0.0")
 	assert.Contains(t, out, "最新: 2.0.0")
-	assert.Contains(t, out, "brew upgrade veer")
-	assert.Contains(t, out, "npm install -g veer")
+	assert.Contains(t, out, "brew upgrade chat-grove")
+	assert.Contains(t, out, "npm install -g chat-grove")
 	assert.Contains(t, out, "releases/tag/v2.0.0")
 }
 

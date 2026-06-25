@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/persistence"
-	"github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/persistence"
+	"github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // セッションを作成・保存・再ロードする典型的フローの例。

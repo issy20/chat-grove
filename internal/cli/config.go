@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	configpkg "github.com/issy20/veer/internal/config"
-	providerpkg "github.com/issy20/veer/internal/provider"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	providerpkg "github.com/issy20/chat-grove/internal/provider"
 )
 
 // errNoConfigManager は cfgMgr が未注入時に返す sentinel。
@@ -26,7 +26,7 @@ func requireCfgMgr(c *config, cmd *cobra.Command) (*configpkg.Manager, error) {
 	return c.cfgMgr, nil
 }
 
-// newConfigCmd は `veer config` の親コマンドを構築する。
+// newConfigCmd は `chatgrove config` の親コマンドを構築する。
 // 自身は何もせず、サブコマンドを AddCommand する。
 func newConfigCmd(c *config) *cobra.Command {
 	cmd := &cobra.Command{
@@ -40,7 +40,7 @@ func newConfigCmd(c *config) *cobra.Command {
 	return cmd
 }
 
-// newConfigVerifyCmd は `veer config verify apikey.<provider>` を構築する。
+// newConfigVerifyCmd は `chatgrove config verify apikey.<provider>` を構築する。
 // API キーが実プロバイダーに対して有効か Verifier 経由で問い合わせる。
 func newConfigVerifyCmd(c *config) *cobra.Command {
 	return &cobra.Command{
@@ -96,7 +96,7 @@ func renderVerifyError(w fmtWriter, provider string, err error) {
 	case errors.Is(err, providerpkg.ErrUnknownProvider):
 		printErr(w, "未知のプロバイダー: %s", provider)
 	case errors.Is(err, configpkg.ErrKeyNotSet):
-		printErr(w, "APIキーが設定されていません (veer config set apikey.PROVIDER VALUE で設定してください)")
+		printErr(w, "APIキーが設定されていません (chatgrove config set apikey.PROVIDER VALUE で設定してください)")
 	case errors.Is(err, configpkg.ErrVerifierNotConfigured):
 		printErr(w, "Verifier が未設定です (内部エラー)")
 	default:
@@ -113,7 +113,7 @@ func extractErrMessage(err error) string {
 	return err.Error()
 }
 
-// newConfigUnsetCmd は `veer config unset apikey.<provider>` を構築する。
+// newConfigUnsetCmd は `chatgrove config unset apikey.<provider>` を構築する。
 // apikey.X 以外の dotted key は明示的に拒否する (provider / model / summary 等は set でのみ操作)。
 func newConfigUnsetCmd(c *config) *cobra.Command {
 	return &cobra.Command{
@@ -145,7 +145,7 @@ func newConfigUnsetCmd(c *config) *cobra.Command {
 	}
 }
 
-// newConfigSetCmd は `veer config set <key> <value>` を構築する。
+// newConfigSetCmd は `chatgrove config set <key> <value>` を構築する。
 // dotted key を parseDottedKey で解釈し、対応する Manager メソッドへ委譲。
 func newConfigSetCmd(c *config) *cobra.Command {
 	return &cobra.Command{
@@ -189,7 +189,7 @@ func runConfigSetDispatch(cmd *cobra.Command, mgr *configpkg.Manager, key, value
 			printOK(cmd.OutOrStdout(), "APIキーをキーチェーンに保存しました")
 		} else if out.FallbackUsed {
 			printWarn(cmd.OutOrStdout(), "キーチェーンが利用できません: %s", out.Reason)
-			printRaw(cmd.OutOrStdout(), "  ~/.config/veer/config.json に保存しました (パーミッション: 600)\n")
+			printRaw(cmd.OutOrStdout(), "  ~/.config/chat-grove/config.json に保存しました (パーミッション: 600)\n")
 		}
 
 	case targetModel:
@@ -264,7 +264,7 @@ func parseBoolStrict(s string) (bool, error) {
 	}
 }
 
-// newConfigGetCmd は `veer config get` を構築する。
+// newConfigGetCmd は `chatgrove config get` を構築する。
 // Manager.Display() で取得した DisplayInfo を整形して stdout に出力。
 func newConfigGetCmd(c *config) *cobra.Command {
 	return &cobra.Command{

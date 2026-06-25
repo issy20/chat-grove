@@ -50,13 +50,13 @@ func tooSmallMessage(w, h int) string {
 
 // renderTitleBar はタイトルバー文字列を返す。
 //
-// 形式: `veer — <セッションタイトル> · <provider>:<model>` (provider/model はあれば)
+// 形式: `chat-grove — <セッションタイトル> · <provider>:<model>` (provider/model はあれば)
 func (m Model) renderTitleBar() string {
 	provName := ""
 	if m.cfgMgr != nil {
 		provName = m.cfgMgr.GetProvider()
 	}
-	parts := []string{"veer", "—", m.session.Title()}
+	parts := []string{"chat-grove", "—", m.session.Title()}
 	if provName != "" {
 		suffix := provName
 		if m.modelName != "" {

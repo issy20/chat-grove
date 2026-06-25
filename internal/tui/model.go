@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	configpkg "github.com/issy20/veer/internal/config"
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/persistence"
-	"github.com/issy20/veer/internal/provider"
+	configpkg "github.com/issy20/chat-grove/internal/config"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/persistence"
+	"github.com/issy20/chat-grove/internal/provider"
 
 	"github.com/charmbracelet/bubbles/textarea"
 	"github.com/charmbracelet/bubbles/textinput"

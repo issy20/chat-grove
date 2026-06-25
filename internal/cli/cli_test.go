@@ -10,10 +10,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestNewRootCmd_ReturnsCommandWithUseVeer(t *testing.T) {
+func TestNewRootCmd_ReturnsCommandWithUseChatgrove(t *testing.T) {
 	cmd := NewRootCmd()
 	require.NotNil(t, cmd)
-	assert.Equal(t, "veer", cmd.Use)
+	assert.Equal(t, "chatgrove", cmd.Use)
 	assert.NotEmpty(t, cmd.Short, "Short description should be set")
 }
 
@@ -36,7 +36,7 @@ func TestExecute_HelpReturnsNilAndPrintsUse(t *testing.T) {
 	cmd.SetArgs([]string{"--help"})
 	require.NoError(t, cmd.Execute())
 	out := stdout.String()
-	assert.Contains(t, out, "veer", "help output should mention command name")
+	assert.Contains(t, out, "chatgrove", "help output should mention command name")
 }
 
 func TestExecute_UnknownCommandReturnsError(t *testing.T) {
@@ -50,7 +50,7 @@ func TestExecute_UnknownCommandReturnsError(t *testing.T) {
 }
 
 func TestNewRootCmd_NoArgs_ShowsHelp(t *testing.T) {
-	// 引数なしの veer 実行はヘルプ表示 (TUI 自動起動はしない)
+	// 引数なしの chatgrove 実行はヘルプ表示 (TUI 自動起動はしない)
 	var stdout bytes.Buffer
 	cmd := NewRootCmd(WithStdout(&stdout))
 	cmd.SetArgs([]string{})

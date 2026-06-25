@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/issy20/veer/internal/domain"
+	"github.com/issy20/chat-grove/internal/domain"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -26,7 +26,7 @@ func TestView_TypicalSize_ContainsKeyElements(t *testing.T) {
 	_ = m.session.CurrentNode().AppendMessage(domain.RoleAssistant, "データにラベルを付与し...")
 
 	out := m.View()
-	assert.Contains(t, out, "veer")
+	assert.Contains(t, out, "chat-grove")
 	assert.Contains(t, out, "Root", "セッションタイトルが表示される")
 	assert.Contains(t, out, "tab:")
 	assert.Contains(t, out, "教師あり学習とは？")

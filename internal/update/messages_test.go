@@ -8,12 +8,12 @@ import (
 )
 
 func TestBuildUpdateMessage_ContainsAllElements(t *testing.T) {
-	out := BuildUpdateMessage("1.0.0", "1.1.0", "issy20", "veer")
+	out := BuildUpdateMessage("1.0.0", "1.1.0", "issy20", "chat-grove")
 	assert.Contains(t, out, "現在: 1.0.0")
 	assert.Contains(t, out, "最新: 1.1.0")
-	assert.Contains(t, out, "brew upgrade veer")
-	assert.Contains(t, out, "npm install -g veer")
-	assert.Contains(t, out, "https://github.com/issy20/veer/releases/tag/v1.1.0")
+	assert.Contains(t, out, "brew upgrade chat-grove")
+	assert.Contains(t, out, "npm install -g chat-grove")
+	assert.Contains(t, out, "https://github.com/issy20/chat-grove/releases/tag/v1.1.0")
 }
 
 func TestBuildUpdateMessage_TagURLContainsLatest(t *testing.T) {
@@ -22,7 +22,7 @@ func TestBuildUpdateMessage_TagURLContainsLatest(t *testing.T) {
 }
 
 func TestBuildUpdateMessage_HasUpdateLabel(t *testing.T) {
-	out := BuildUpdateMessage("1.0.0", "1.1.0", "issy20", "veer")
+	out := BuildUpdateMessage("1.0.0", "1.1.0", "issy20", "chat-grove")
 	lines := strings.Split(strings.TrimSpace(out), "\n")
 	// 「更新:」 セクションが含まれる
 	hasUpdate := false

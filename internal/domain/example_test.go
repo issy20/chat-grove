@@ -3,7 +3,7 @@ package domain_test
 import (
 	"fmt"
 
-	"github.com/issy20/veer/internal/domain"
+	"github.com/issy20/chat-grove/internal/domain"
 )
 
 // 知識ツリーを構築し、ノードにメモを追加してから走査する典型的なフローの例。

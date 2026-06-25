@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/issy20/veer/internal/provider"
+	"github.com/issy20/chat-grove/internal/provider"
 )
 
 const providerName = "openaicompat"

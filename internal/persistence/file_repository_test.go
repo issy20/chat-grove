@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/issy20/veer/internal/persistence"
-	"github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/persistence"
+	"github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -134,8 +134,8 @@ func TestNewSessionID_RandExhausted(t *testing.T) {
 
 func TestNewFileRepository_DefaultsResolveOSDir(t *testing.T) {
 	// WithBaseDir も無くデフォルト解決させる。env が空なら失敗するはずなので
-	// VEER_HOME を設定する。
-	t.Setenv("VEER_HOME", t.TempDir())
+	// CHATGROVE_HOME を設定する。
+	t.Setenv("CHATGROVE_HOME", t.TempDir())
 
 	r, err := persistence.NewFileRepository()
 	require.NoError(t, err)
@@ -160,7 +160,7 @@ func TestNewFileRepository_RealRand(t *testing.T) {
 func TestNewSessionID_DefaultClockAndRand(t *testing.T) {
 	// WithClock / WithRandomSource を省略し、real time.Now().UTC() と
 	// crypto/rand.Reader が動くことを確認 (ID 形式のみ検証)。
-	t.Setenv("VEER_HOME", t.TempDir())
+	t.Setenv("CHATGROVE_HOME", t.TempDir())
 
 	r, err := persistence.NewFileRepository()
 	require.NoError(t, err)
@@ -175,7 +175,7 @@ func TestNewFileRepository_BaseDirResolutionFails(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("APPDATA fallback behaves differently on Windows")
 	}
-	t.Setenv("VEER_HOME", "")
+	t.Setenv("CHATGROVE_HOME", "")
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("HOME", "")
 

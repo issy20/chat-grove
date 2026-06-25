@@ -18,7 +18,7 @@ func requireTUI(c *config, cmd *cobra.Command) (TUIRunner, error) {
 	return c.tuiRunner, nil
 }
 
-// newNewCmd は `veer new` を構築する。新規セッションを TUI で開始。
+// newNewCmd は `chatgrove new` を構築する。新規セッションを TUI で開始。
 func newNewCmd(c *config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "new",
@@ -38,7 +38,7 @@ func newNewCmd(c *config) *cobra.Command {
 	}
 }
 
-// newOpenCmd は `veer open [<id>]` を構築する。
+// newOpenCmd は `chatgrove open [<id>]` を構築する。
 //   - 引数なし: ListSessions の先頭 (最新) を再開
 //   - 引数 1 つ: 指定 ID を再開
 func newOpenCmd(c *config) *cobra.Command {

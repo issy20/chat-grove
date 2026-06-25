@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,24 +15,24 @@ import (
 // --- configJSONPath ---
 
 func TestConfigJSONPath(t *testing.T) {
-	got := configJSONPath("/veer/data")
-	assert.Equal(t, filepath.Join("/veer/data", "config.json"), got)
+	got := configJSONPath("/chat-grove/data")
+	assert.Equal(t, filepath.Join("/chat-grove/data", "config.json"), got)
 }
 
 // --- loadConfig ---
 
 func TestLoadConfig_FileMissing_ReturnsDefault(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
-	got, err := loadConfig(mem, "/veer")
+	got, err := loadConfig(mem, "/chat-grove")
 	require.NoError(t, err)
 	assert.Equal(t, defaultConfig(), got)
 }
 
 func TestLoadConfig_FullJSON_ParsesAsIs(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	const data = `{
   "version": 1,
@@ -43,9 +43,9 @@ func TestLoadConfig_FullJSON_ParsesAsIs(t *testing.T) {
   "summary": {"auto": false},
   "apiKeys": {"openai": "sk-fallback"}
 }`
-	require.NoError(t, mem.WriteFile("/veer/config.json", []byte(data), 0o600))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json", []byte(data), 0o600))
 
-	got, err := loadConfig(mem, "/veer")
+	got, err := loadConfig(mem, "/chat-grove")
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, got.Version)
@@ -63,12 +63,12 @@ func TestLoadConfig_FullJSON_ParsesAsIs(t *testing.T) {
 func TestLoadConfig_PartialJSON_MergesDefaults(t *testing.T) {
 	// version + provider のみ。Session/Update/Summary はデフォルトで埋まること。
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	const data = `{"version": 1, "provider": "claude"}`
-	require.NoError(t, mem.WriteFile("/veer/config.json", []byte(data), 0o600))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json", []byte(data), 0o600))
 
-	got, err := loadConfig(mem, "/veer")
+	got, err := loadConfig(mem, "/chat-grove")
 	require.NoError(t, err)
 
 	def := defaultConfig()
@@ -83,12 +83,12 @@ func TestLoadConfig_PartialJSON_PreservesExplicitFalse(t *testing.T) {
 	// Update.Notify=false, Summary.Auto=false が明示指定されたら、デフォルトの true で
 	// 上書きされてはならない。
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	const data = `{"version": 1, "update": {"notify": false}, "summary": {"auto": false}}`
-	require.NoError(t, mem.WriteFile("/veer/config.json", []byte(data), 0o600))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json", []byte(data), 0o600))
 
-	got, err := loadConfig(mem, "/veer")
+	got, err := loadConfig(mem, "/chat-grove")
 	require.NoError(t, err)
 
 	assert.False(t, got.Update.Notify, "explicit notify=false preserved")
@@ -99,16 +99,16 @@ func TestLoadConfig_PartialJSON_PreservesExplicitFalse(t *testing.T) {
 
 func TestLoadConfig_CorruptedJSON_ReturnsErrCorrupted(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json", []byte("{not valid json"), 0o600))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json", []byte("{not valid json"), 0o600))
 
-	_, err := loadConfig(mem, "/veer")
+	_, err := loadConfig(mem, "/chat-grove")
 	require.Error(t, err)
 	assert.True(t, errors.Is(err, ErrCorrupted), "expected wrap of ErrCorrupted, got: %v", err)
 
 	var ce *CorruptedError
 	require.True(t, errors.As(err, &ce), "should be CorruptedError")
-	assert.Equal(t, filepath.Join("/veer", "config.json"), ce.Path)
+	assert.Equal(t, filepath.Join("/chat-grove", "config.json"), ce.Path)
 	assert.NotEmpty(t, ce.Reason)
 }
 
@@ -116,26 +116,26 @@ func TestLoadConfig_CorruptedJSON_ReturnsErrCorrupted(t *testing.T) {
 
 func TestSaveConfig_NewFile_RoundTrip(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	original := defaultConfig()
 	original.Provider = "claude"
 
-	require.NoError(t, saveConfig(mem, "/veer", original))
+	require.NoError(t, saveConfig(mem, "/chat-grove", original))
 
 	// 読み戻しで一致すること
-	got, err := loadConfig(mem, "/veer")
+	got, err := loadConfig(mem, "/chat-grove")
 	require.NoError(t, err)
 	assert.Equal(t, original, got)
 }
 
 func TestSaveConfig_NoTmpRemainsOnSuccess(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
-	require.NoError(t, saveConfig(mem, "/veer", defaultConfig()))
+	require.NoError(t, saveConfig(mem, "/chat-grove", defaultConfig()))
 
-	entries, err := mem.ReadDir("/veer")
+	entries, err := mem.ReadDir("/chat-grove")
 	require.NoError(t, err)
 	for _, e := range entries {
 		assert.NotContains(t, e.Name(), ".tmp", "tmp file should be cleaned after rename")
@@ -144,33 +144,33 @@ func TestSaveConfig_NoTmpRemainsOnSuccess(t *testing.T) {
 
 func TestSaveConfig_OverwritesExisting(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	first := defaultConfig()
 	first.Provider = "claude"
-	require.NoError(t, saveConfig(mem, "/veer", first))
+	require.NoError(t, saveConfig(mem, "/chat-grove", first))
 
 	second := defaultConfig()
 	second.Provider = "openai"
-	require.NoError(t, saveConfig(mem, "/veer", second))
+	require.NoError(t, saveConfig(mem, "/chat-grove", second))
 
-	got, err := loadConfig(mem, "/veer")
+	got, err := loadConfig(mem, "/chat-grove")
 	require.NoError(t, err)
 	assert.Equal(t, "openai", got.Provider)
 }
 
 func TestSaveConfig_RenameFailure_WrapsErrIOAndCleansTmp(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	failing := &failingRenameFS{FS: mem}
 
-	err := saveConfig(failing, "/veer", defaultConfig())
+	err := saveConfig(failing, "/chat-grove", defaultConfig())
 	require.Error(t, err)
 	assert.True(t, errors.Is(err, ErrIO), "expected wrap of ErrIO, got: %v", err)
 
 	// tmp は best-effort で削除されているはず
-	_, statErr := mem.Stat("/veer/config.json.tmp")
+	_, statErr := mem.Stat("/chat-grove/config.json.tmp")
 	assert.Error(t, statErr, "tmp file should be removed after rename failure")
 }
 
@@ -178,10 +178,10 @@ func TestSaveConfig_PermIs0600(t *testing.T) {
 	// MemFS の Stat が perm を返さないため、書き込みパーミッションは
 	// recordingFS で WriteFile に渡された perm を直接観測する。
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	rec := &recordingPermFS{FS: mem}
-	require.NoError(t, saveConfig(rec, "/veer", defaultConfig()))
+	require.NoError(t, saveConfig(rec, "/chat-grove", defaultConfig()))
 
 	require.NotZero(t, rec.lastPerm, "WriteFile should have been called")
 	assert.Equal(t, os.FileMode(0o600), rec.lastPerm)
@@ -189,20 +189,20 @@ func TestSaveConfig_PermIs0600(t *testing.T) {
 
 func TestLoadConfig_ReadError_WrapsErrIO(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	failing := &failingReadFS{FS: mem}
-	_, err := loadConfig(failing, "/veer")
+	_, err := loadConfig(failing, "/chat-grove")
 	require.Error(t, err)
 	assert.True(t, errors.Is(err, ErrIO), "expected wrap of ErrIO, got: %v", err)
 }
 
 func TestSaveConfig_WriteFailure_WrapsErrIO(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 
 	failing := &failingWriteFS{FS: mem}
-	err := saveConfig(failing, "/veer", defaultConfig())
+	err := saveConfig(failing, "/chat-grove", defaultConfig())
 	require.Error(t, err)
 	assert.True(t, errors.Is(err, ErrIO), "expected wrap of ErrIO, got: %v", err)
 }

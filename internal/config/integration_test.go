@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,7 +22,7 @@ func TestIntegration_KeychainHappyPath(t *testing.T) {
 
 	// 第 1 セッション: 設定書き込み
 	{
-		m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(mk))
+		m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(mk))
 		require.NoError(t, err)
 
 		require.NoError(t, m.SetProvider("claude"))
@@ -38,7 +38,7 @@ func TestIntegration_KeychainHappyPath(t *testing.T) {
 	}
 
 	// 第 2 セッション: 同じ baseDir で New し、状態を読み戻す
-	m2, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(mk))
+	m2, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(mk))
 	require.NoError(t, err)
 
 	assert.Equal(t, "claude", m2.GetProvider())
@@ -60,7 +60,7 @@ func TestIntegration_FallbackToConfigPersistence(t *testing.T) {
 	failingKC := &failingKeychain{setErr: errors.New("backend offline")}
 
 	{
-		m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(failingKC))
+		m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(failingKC))
 		require.NoError(t, err)
 		out, err := m.SetAPIKey("openai", "sk-fallback-abcdef")
 		require.NoError(t, err)
@@ -69,7 +69,7 @@ func TestIntegration_FallbackToConfigPersistence(t *testing.T) {
 	}
 
 	// 別 Manager (キーチェーンは依然失敗するが config.json から取れる)
-	m2, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(failingKC))
+	m2, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(failingKC))
 	require.NoError(t, err)
 
 	got, err := m2.GetAPIKey("openai")
@@ -83,7 +83,7 @@ func TestIntegration_DisplayConsistency(t *testing.T) {
 	mem := persistencefs.NewMem()
 	mk := keychain.NewMem()
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(mk))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(mk))
 	require.NoError(t, err)
 
 	require.NoError(t, m.SetProvider("openai"))
@@ -93,7 +93,7 @@ func TestIntegration_DisplayConsistency(t *testing.T) {
 	// claude → keychain, openai → config (フォールバック想定で直接書く)
 	require.NoError(t, mk.Set("claude", "sk-ant-keychain-1234567890"))
 	m.cfg.APIKeys = map[string]string{"openai": "sk-config-1234567890"}
-	require.NoError(t, saveConfig(mem, "/veer", m.cfg))
+	require.NoError(t, saveConfig(mem, "/chat-grove", m.cfg))
 
 	di := m.Display()
 	assert.Equal(t, "openai", di.Provider)

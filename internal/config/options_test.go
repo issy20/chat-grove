@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
-	"github.com/issy20/veer/internal/config/keychain"
+	"github.com/issy20/chat-grove/internal/config/keychain"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -66,9 +66,9 @@ func TestOptions_AppliedInOrder(t *testing.T) {
 
 // --- resolveDefaultBaseDir ---
 
-func TestResolveDefaultBaseDir_VEERHomePriority(t *testing.T) {
+func TestResolveDefaultBaseDir_CHATGROVEHomePriority(t *testing.T) {
 	got, err := resolveDefaultBaseDir(envFunc(map[string]string{
-		"VEER_HOME":       "/explicit/path",
+		"CHATGROVE_HOME":       "/explicit/path",
 		"XDG_CONFIG_HOME": "/should/be/ignored",
 		"HOME":            "/home/u",
 		"APPDATA":         `C:\AppData`,
@@ -83,7 +83,7 @@ func TestResolveDefaultBaseDir_XDGFallback(t *testing.T) {
 		"HOME":            "/home/u",
 	}), "linux")
 	require.NoError(t, err)
-	assert.Equal(t, filepath.Join("/xdg", "veer"), got)
+	assert.Equal(t, filepath.Join("/xdg", "chat-grove"), got)
 }
 
 func TestResolveDefaultBaseDir_HomeDotConfigFallback(t *testing.T) {
@@ -91,7 +91,7 @@ func TestResolveDefaultBaseDir_HomeDotConfigFallback(t *testing.T) {
 		"HOME": "/home/u",
 	}), "darwin")
 	require.NoError(t, err)
-	assert.Equal(t, filepath.Join("/home", "u", ".config", "veer"), got)
+	assert.Equal(t, filepath.Join("/home", "u", ".config", "chat-grove"), got)
 }
 
 func TestResolveDefaultBaseDir_WindowsAppData(t *testing.T) {
@@ -99,16 +99,16 @@ func TestResolveDefaultBaseDir_WindowsAppData(t *testing.T) {
 		"APPDATA": `C:\Users\u\AppData\Roaming`,
 	}), "windows")
 	require.NoError(t, err)
-	assert.Equal(t, filepath.Join(`C:\Users\u\AppData\Roaming`, "veer"), got)
+	assert.Equal(t, filepath.Join(`C:\Users\u\AppData\Roaming`, "chat-grove"), got)
 }
 
-func TestResolveDefaultBaseDir_VEERHomeOnWindows(t *testing.T) {
+func TestResolveDefaultBaseDir_CHATGROVEHomeOnWindows(t *testing.T) {
 	got, err := resolveDefaultBaseDir(envFunc(map[string]string{
-		"VEER_HOME": `C:\veer-data`,
+		"CHATGROVE_HOME": `C:\chat-grove-data`,
 		"APPDATA":   `C:\AppData`,
 	}), "windows")
 	require.NoError(t, err)
-	assert.Equal(t, `C:\veer-data`, got)
+	assert.Equal(t, `C:\chat-grove-data`, got)
 }
 
 func TestResolveDefaultBaseDir_NoEnvFails(t *testing.T) {

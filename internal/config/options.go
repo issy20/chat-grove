@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 )
 
 // errNoBaseDir はベースディレクトリが解決できなかった内部エラー。
 // テストから errors.Is で判定するために sentinel として定義。
-var errNoBaseDir = errors.New("config: no suitable base dir (set VEER_HOME, XDG_CONFIG_HOME, HOME, or APPDATA)")
+var errNoBaseDir = errors.New("config: no suitable base dir (set CHATGROVE_HOME, XDG_CONFIG_HOME, HOME, or APPDATA)")
 
 // Option は [Manager] (`New`) の挙動を変更する Functional Options。
 type Option func(*config)
@@ -65,27 +65,27 @@ func WithVerifier(v Verifier) Option {
 
 // resolveDefaultBaseDir は env と goos に基づいてデフォルトのベースディレクトリを
 // 解決する。優先順位:
-//  1. VEER_HOME (全 OS 共通、最優先)
-//  2. Windows: APPDATA/veer
-//  3. その他: XDG_CONFIG_HOME/veer
-//  4. その他: HOME/.config/veer
+//  1. CHATGROVE_HOME (全 OS 共通、最優先)
+//  2. Windows: APPDATA/chat-grove
+//  3. その他: XDG_CONFIG_HOME/chat-grove
+//  4. その他: HOME/.config/chat-grove
 //
 // どれにもマッチしない場合は errNoBaseDir をラップしたエラーを返す。
 func resolveDefaultBaseDir(env func(string) string, goos string) (string, error) {
-	if h := env("VEER_HOME"); h != "" {
+	if h := env("CHATGROVE_HOME"); h != "" {
 		return h, nil
 	}
 	if goos == "windows" {
 		if a := env("APPDATA"); a != "" {
-			return filepath.Join(a, "veer"), nil
+			return filepath.Join(a, "chat-grove"), nil
 		}
 		return "", fmt.Errorf("%w: APPDATA not set on Windows", errNoBaseDir)
 	}
 	if x := env("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "veer"), nil
+		return filepath.Join(x, "chat-grove"), nil
 	}
 	if h := env("HOME"); h != "" {
-		return filepath.Join(h, ".config", "veer"), nil
+		return filepath.Join(h, ".config", "chat-grove"), nil
 	}
 	return "", errNoBaseDir
 }

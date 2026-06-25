@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/issy20/veer/internal/cli"
+	"github.com/issy20/chat-grove/internal/cli"
 
 	"github.com/stretchr/testify/require"
 )

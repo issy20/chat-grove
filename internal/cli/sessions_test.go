@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/issy20/veer/internal/domain"
-	"github.com/issy20/veer/internal/persistence"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/domain"
+	"github.com/issy20/chat-grove/internal/persistence"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

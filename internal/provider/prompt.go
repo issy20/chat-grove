@@ -6,7 +6,7 @@ import (
 )
 
 // TreeView は AI に提示するツリー全体の view-only スナップショット。
-// Veer の `internal/domain.Session` から CLI / TUI 層が変換して渡す想定。
+// chat-grove の `internal/domain.Session` から CLI / TUI 層が変換して渡す想定。
 type TreeView struct {
 	Root TreeNode
 }

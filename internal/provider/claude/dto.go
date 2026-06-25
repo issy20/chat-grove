@@ -1,6 +1,6 @@
 package claude
 
-import "github.com/issy20/veer/internal/provider"
+import "github.com/issy20/chat-grove/internal/provider"
 
 // messagesRequest は POST /v1/messages のリクエストボディ。
 type messagesRequest struct {

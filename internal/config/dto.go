@@ -4,7 +4,7 @@ package config
 // 必要になったらインクリメントする。
 const docVersion = 1
 
-// Config は Veer CLI の永続設定を表すトップレベル構造体。
+// Config は chat-grove CLI の永続設定を表すトップレベル構造体。
 type Config struct {
 	Version   int                       `json:"version"`
 	Provider  string                    `json:"provider,omitempty"`

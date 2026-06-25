@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/issy20/veer/internal/provider"
-	"github.com/issy20/veer/internal/provider/claude"
+	"github.com/issy20/chat-grove/internal/provider"
+	"github.com/issy20/chat-grove/internal/provider/claude"
 )
 
 // Example_chat は claude プロバイダーで Chat を呼ぶ典型的なフローを示す。
@@ -15,7 +15,7 @@ import (
 func Example_chat() {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("content-type", "application/json")
-		_, _ = w.Write([]byte(`{"content":[{"type":"text","text":"hello, veer!"}]}`))
+		_, _ = w.Write([]byte(`{"content":[{"type":"text","text":"hello, chat-grove!"}]}`))
 	}))
 	defer srv.Close()
 
@@ -37,5 +37,5 @@ func Example_chat() {
 	fmt.Println(p.Name(), ":", resp.Reply)
 
 	// Output:
-	// claude : hello, veer!
+	// claude : hello, chat-grove!
 }

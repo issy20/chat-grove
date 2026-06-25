@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/issy20/veer/internal/config/keychain"
-	persistencefs "github.com/issy20/veer/internal/persistence/fs"
+	"github.com/issy20/chat-grove/internal/config/keychain"
+	persistencefs "github.com/issy20/chat-grove/internal/persistence/fs"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -31,11 +31,11 @@ func TestSetAPIKey_KeychainSuccess(t *testing.T) {
 
 func TestSetAPIKey_KeychainFailureFallsBackToConfig(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 	failingKC := &failingKeychain{setErr: errors.New("keychain backend down")}
 
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(failingKC),
 	)
@@ -78,11 +78,11 @@ func TestSetAPIKey_OverwriteSecondTime(t *testing.T) {
 
 func TestSetAPIKey_FallbackSaveFailureReturnsError(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 	failingKC := &failingKeychain{setErr: errors.New("keychain down")}
 
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(failingKC),
 	)
@@ -110,12 +110,12 @@ func TestGetAPIKey_FromKeychain(t *testing.T) {
 
 func TestGetAPIKey_FromConfigFallback(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json",
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json",
 		[]byte(`{"version":1,"apiKeys":{"openai":"sk-fallback"}}`), 0o600))
 
 	m, err := New(
-		WithBaseDir("/veer"),
+		WithBaseDir("/chat-grove"),
 		WithFS(mem),
 		WithKeychain(keychain.NewMem()), // empty keychain
 	)
@@ -146,10 +146,10 @@ func TestGetAPIKey_EmptyProvider(t *testing.T) {
 
 func TestGetAPIKey_KeychainNonNotFoundErrorPropagates(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 	failingKC := &failingKeychain{getErr: errors.New("keychain unavailable")}
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(failingKC))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(failingKC))
 	require.NoError(t, err)
 
 	_, err = m.GetAPIKey("openai")
@@ -165,7 +165,7 @@ func TestUnsetAPIKey_RemovesFromBothStores(t *testing.T) {
 
 	// config.json にも入れる (Set fallback でなく直接)
 	m.cfg.APIKeys = map[string]string{"openai": "sk-fallback"}
-	require.NoError(t, saveConfig(mem, "/veer", m.cfg))
+	require.NoError(t, saveConfig(mem, "/chat-grove", m.cfg))
 
 	require.NoError(t, m.UnsetAPIKey("openai"))
 
@@ -186,11 +186,11 @@ func TestUnsetAPIKey_KeychainOnly(t *testing.T) {
 
 func TestUnsetAPIKey_ConfigOnly(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json",
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json",
 		[]byte(`{"version":1,"apiKeys":{"openai":"sk-fallback"}}`), 0o600))
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(keychain.NewMem()))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(keychain.NewMem()))
 	require.NoError(t, err)
 	require.NoError(t, m.UnsetAPIKey("openai"))
 
@@ -211,11 +211,11 @@ func TestUnsetAPIKey_EmptyProvider(t *testing.T) {
 
 func TestUnsetAPIKey_SaveFailureRestoresEntry(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
-	require.NoError(t, mem.WriteFile("/veer/config.json",
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
+	require.NoError(t, mem.WriteFile("/chat-grove/config.json",
 		[]byte(`{"version":1,"apiKeys":{"openai":"sk-fallback"}}`), 0o600))
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(keychain.NewMem()))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(keychain.NewMem()))
 	require.NoError(t, err)
 
 	m.fs = &failingRenameFS{FS: mem}
@@ -226,10 +226,10 @@ func TestUnsetAPIKey_SaveFailureRestoresEntry(t *testing.T) {
 
 func TestUnsetAPIKey_KeychainDeleteErrorPropagates(t *testing.T) {
 	mem := persistencefs.NewMem()
-	require.NoError(t, mem.MkdirAll("/veer", 0o700))
+	require.NoError(t, mem.MkdirAll("/chat-grove", 0o700))
 	failingKC := &failingKeychain{deleteErr: errors.New("delete failure")}
 
-	m, err := New(WithBaseDir("/veer"), WithFS(mem), WithKeychain(failingKC))
+	m, err := New(WithBaseDir("/chat-grove"), WithFS(mem), WithKeychain(failingKC))
 	require.NoError(t, err)
 
 	err = m.UnsetAPIKey("openai")
